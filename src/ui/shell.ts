@@ -3,10 +3,8 @@ import { darkness } from "../engine/ambience";
 import { currentCue, wantedView } from "../engine/reducer";
 import type { Cue, GameEvent, GameState, Sound, View } from "../engine/types";
 import { downView } from "../views/down";
-import { leftView } from "../views/left";
-import { rightView } from "../views/right";
 import { stageView } from "../views/stages";
-import { upView } from "../views/up";
+import { createWorld, cuts } from "../views/world";
 import { button, h } from "./dom";
 import { panelActions, panelLines } from "./panel";
 import { screenFor } from "./screens";
@@ -18,17 +16,16 @@ interface ViewEntry {
   place: string;
   label: (Node | string)[];
   keys: string[];
-  render: (s: GameState, send: Send) => HTMLElement;
 }
 /** U+FE0E keeps iPhones from drawing the arrow as a blue emoji. */
 const arrow = (glyph: string) => h("span", { "aria-hidden": "true" }, glyph.replace(/[◀▲▼▶]/, "$&\uFE0E"));
 const letter = (key: string) => h("span", { class: "key" }, ` (${key})`);
 
 const VIEWS: Record<View, ViewEntry> = {
-  left: { place: "Your classmates' desks", label: [arrow("◀ "), "Left", letter("A")], keys: ["a", "arrowleft"], render: leftView },
-  up: { place: "The front of the room", label: [arrow("▲ "), "Up", letter("W")], keys: ["w", "arrowup"], render: upView },
-  down: { place: "Your desk", label: [arrow("▼ "), "Down", letter("S")], keys: ["s", "arrowdown"], render: downView },
-  right: { place: "The clock and the window", label: ["Right", letter("D"), arrow(" ▶")], keys: ["d", "arrowright"], render: rightView },
+  left: { place: "Your classmates' desks", label: [arrow("◀ "), "Left", letter("A")], keys: ["a", "arrowleft"] },
+  up: { place: "The front of the room", label: [arrow("▲ "), "Up", letter("W")], keys: ["w", "arrowup"] },
+  down: { place: "Your desk", label: [arrow("▼ "), "Down", letter("S")], keys: ["s", "arrowdown"] },
+  right: { place: "The clock and the window", label: ["Right", letter("D"), arrow(" ▶")], keys: ["d", "arrowright"] },
 };
 const VIEW_NAMES = Object.keys(VIEWS) as View[];
 
@@ -44,6 +41,8 @@ function placeName(s: GameState): string {
 /** Builds the page once and returns a function that draws a state into it. */
 export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
   const scene = h("main", { id: "scene" });
+  const world = createWorld();
+  scene.append(world.el);
   // These stay in place between draws so the light can fade instead of jump.
   const light = h("div", { id: "light", "aria-hidden": "true" }, h("div", { class: "flicker" }));
   const sounds = h("p", { id: "sounds", "aria-live": "polite" });
@@ -86,29 +85,53 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
   let lastCue: Cue | undefined;
   let lastPhase: GameState["phase"] | undefined;
   let lastPlace = "";
+  let desk: HTMLElement | null = null; // the desk or screen now in the scene
+  let clearDesk: ReturnType<typeof setTimeout> | undefined;
+
+  /** The desk drops out of view as the player looks up. Until then it is only a picture. */
+  function dropDesk(old: HTMLElement, scrolled: number) {
+    old.setAttribute("inert", "");
+    old.setAttribute("aria-hidden", "true");
+    for (const el of old.querySelectorAll("[data-key]")) el.removeAttribute("data-key");
+    old.style.top = `${-scrolled}px`;
+    old.classList.add("dropping");
+    clearDesk = setTimeout(() => old.remove(), 700);
+  }
 
   return function draw(s: GameState, heard: Sound[] = []) {
     const focusedKey = (document.activeElement as HTMLElement | null)?.dataset.key;
     const screen = screenFor(s, { next: () => send({ type: "CONTINUE" }), restart });
     const inRoom = !screen && s.stage === "room";
 
-    const body = screen ? screen.body : inRoom ? VIEWS[s.view].render(s, send) : stageView(s);
-    // Every screen starts with a heading, so screen readers can say where the player is.
-    const heading = body.querySelector("h1") ? [] : [h("h1", { class: "unseen" }, placeName(s))];
+    const atDesk = inRoom && s.view === "down";
+    const place = inRoom ? s.view : `${s.phase}:${s.stage}`;
+    const moved = place !== lastPlace;
+    const fromRoom = lastPlace in VIEWS;
+    lastPlace = place;
+
+    const body = screen ? screen.body : atDesk ? downView(s, send) : inRoom ? null : stageView(s);
     const scrolled = scene.scrollTop;
     const wasReading = scene.querySelector(".book") !== null;
-    scene.replaceChildren(...heading, body);
+    clearTimeout(clearDesk);
+    for (const old of [...scene.children]) if (old !== world.el && old !== desk) old.remove();
+    if (moved && fromRoom && inRoom && desk && !cuts()) dropDesk(desk, scrolled);
+    else desk?.remove();
+    desk = body;
+    if (inRoom) world.show(s);
+    else world.leave();
+    // Every screen starts with a heading, so screen readers can say where the player is.
+    if (!body?.querySelector("h1")) scene.prepend(h("h1", { class: "unseen" }, placeName(s)));
+    if (body) scene.append(body);
+    if (!inRoom) scene.append(world.el); // hidden; a title on screen has to come first
     lines.replaceChildren(...(screen ? [] : panelLines(s)));
     actions.replaceChildren(...(screen ? screen.buttons : panelActions(s, send)));
 
-    const place = inRoom ? s.view : `${s.phase}:${s.stage}`;
-    const moved = place !== lastPlace;
-    scene.classList.toggle("arriving", moved);
-    scene.scrollTop = moved ? 0 : scrolled; // Safari forgets it when the scene is replaced
-    lastPlace = place;
+    scene.scrollTop = moved ? 0 : scrolled; // Safari forgets it when the desk is replaced
+    body?.classList.toggle("rising", moved && fromRoom && atDesk);
+    body?.classList.toggle("arriving", moved && !(fromRoom && atDesk));
     // At large text sizes the desk scrolls. The arrow keys look around, so let
     // keyboard players focus the desk and use Page Down or Space.
-    if (scene.scrollHeight > scene.clientHeight) scene.tabIndex = 0;
+    if (body && scene.scrollHeight > scene.clientHeight) scene.tabIndex = 0;
     else scene.removeAttribute("tabindex");
     light.style.setProperty("--dark", String(darkness(s)));
     light.hidden = screen !== null || s.stage === "title" || s.stage === "bedroom";

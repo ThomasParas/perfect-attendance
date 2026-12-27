@@ -1,10 +1,9 @@
 import { type Seat, seatArt } from "../art/people";
-import { sideWall } from "../art/room";
 import { CLASSMATES } from "../content/common";
 import { depthChanges, poseOf } from "../engine/ambience";
 import type { GameState } from "../engine/types";
 import { h, shape } from "../ui/dom";
-import { backdrop } from "./backdrop";
+import { layer } from "./layer";
 
 function describe(seat: Seat): string {
   if (seat.name) {
@@ -18,35 +17,31 @@ function describe(seat: Seat): string {
   return extras ? `An empty desk with ${extras}` : "An empty desk";
 }
 
-const seatView = (seat: Seat) =>
-  h(
-    "div",
-    { class: "seat" },
-    shape("", describe(seat), seatArt(seat)),
-    // The card goes blank with the person.
-    h("p", { class: "name-card", "aria-hidden": "true" }, seat.name),
-  );
-
-export function leftView(s: GameState): HTMLElement {
-  const left = s.scene.includes("classLeft");
-  const { bag, jacket, figure } = depthChanges(left ? 0 : s.depth);
-  return h(
-    "div",
-    { class: `view left room-${s.room}` },
-    backdrop(sideWall()),
+/** Desks alternate between two rows, one a little further back. */
+const seatView = (seat: Seat, i: number) =>
+  layer(
+    i % 2 === 1 ? 109 : 98,
+    i % 2 === 1 ? "back-row" : "",
     h(
       "div",
-      { class: "seats" },
-      ...CLASSMATES.map((name) => {
-        const gone = s.misplaced.includes(name);
-        return seatView({
-          name: gone || left ? null : name,
-          pushedIn: gone,
-          pencil: name === "Theo" && gone && s.room === "attendance",
-          pose: poseOf(s, name),
-        });
-      }),
-      seatView({ name: null, bag, jacket, figure }),
+      { class: "seat", style: `--seat:${i - 2}` },
+      shape("", describe(seat), seatArt(seat)),
+      // The card goes blank with the person.
+      h("p", { class: "name-card", "aria-hidden": "true" }, seat.name),
     ),
   );
+
+export function leftView(s: GameState): HTMLElement[] {
+  const left = s.scene.includes("classLeft");
+  const { bag, jacket, figure } = depthChanges(left ? 0 : s.depth);
+  const seats = CLASSMATES.map((name): Seat => {
+    const gone = s.misplaced.includes(name);
+    return {
+      name: gone || left ? null : name,
+      pushedIn: gone,
+      pencil: name === "Theo" && gone && s.room === "attendance",
+      pose: poseOf(s, name),
+    };
+  });
+  return [...seats, { name: null, bag, jacket, figure }].map(seatView);
 }

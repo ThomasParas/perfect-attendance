@@ -1,4 +1,4 @@
-export type RoomId = "attendance" | "library" | "finalExam";
+export type RoomId = "attendance" | "library" | "dismissal" | "finalExam";
 export type Variant = "A" | "B";
 export type View = "down" | "up" | "left" | "right";
 
@@ -51,7 +51,10 @@ export type Pose =
   | "delighted"
   | "human" // the Substitute with Wren's face
   | "leaving" // the class, on their way out
-  | "lookBack";
+  | "lookBack"
+  | "ringing" // the phone on the wall
+  | "offHook"
+  | "quiet";
 
 export type Sound = "hum" | "tone" | "bell" | "chair" | "pencil" | "page" | "laugh" | "intercom" | "phone";
 
@@ -70,6 +73,7 @@ export type Prop =
   // left
   | "classLeft"
   // right
+  | "signInOrder"
   | "doorOpen"
   | "doorGone"
   | "clockMoved";

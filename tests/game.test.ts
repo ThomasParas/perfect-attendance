@@ -71,7 +71,55 @@ describe("Library", () => {
     s = send(s, pick("Wren"));
     expect(s.scene).toContain("lineDarkened");
     expect(s.feedback).toEqual([]);
-    expect(until(s, inRoom("finalExam"))).toMatchObject({ view: "up", smile: 3 });
+    expect(until(s, inRoom("dismissal"))).toMatchObject({ view: "up", smile: 3 });
+  });
+});
+
+describe("Dismissal", () => {
+  test("the player must see the new rules, then the phone and its sign, before the first choice", () => {
+    const s = until(initialState(), inRoom("dismissal"));
+    expect(s).toMatchObject({ view: "up", misplaced: ["Theo", "Mina"], hostSteps: 0 });
+    expect(wantedView(s)).toBe("down");
+    const ringing = until(s, showing("The phone rings."));
+    expect(wantedView(send(ringing, go))).toBe("right");
+    expect(at("D.1").view).toBe("right");
+    expect(at("D.1").scene).not.toContain("signInOrder");
+  });
+
+  test("the sign changes only while the player looks away, and nobody points it out", () => {
+    let s = send(at("D.1"), act("letItRing"));
+    s = until(s, (s) => currentCue(s)?.kind === "look" || atBeat("D.2")(s));
+    expect(s.view).toBe("right");
+    expect(s.scene).not.toContain("signInOrder");
+    s = send(s, look("up"));
+    expect(s.scene).toContain("signInOrder");
+    s = until(s, atBeat("D.2"));
+    expect(s.view).toBe("up");
+    expect(wantedView(s)).toBeNull(); // they have to think of checking it themselves
+  });
+
+  test("the phone speaks only to a player who answers", () => {
+    const heard = (s: GameState, id: string) => {
+      const lines: string[] = [];
+      while (!atBeat(id)(s)) {
+        const cue = currentCue(s);
+        if (cue && "lines" in cue) lines.push(...(cue.lines ?? []).map((l) => l.text));
+        s = reduce(s, correctMove(s));
+      }
+      return lines;
+    };
+    expect(heard(send(at("D.1"), act("letItRing")), "D.2")).toContain("The phone stops ringing.");
+    expect(heard(send(at("D.2"), act("answer")), "D.3")).toContain("Is Wren there today?");
+    const b = inVariantB("D.1", "answer");
+    expect(heard(send(b, act("answer")), "D.2")).toContain("Is Wren there today?");
+    expect(heard(send(until(b, atBeat("D.2")), act("letItRing")), "D.3")).toContain("The phone stops ringing.");
+  });
+
+  test("the door stands open while she says it is three o'clock, and leaving breaks rule 3", () => {
+    const s = send(at("D.3"), look("up"));
+    expect(s.scene).toContain("doorOpen");
+    expect(send(s, act("leave"))).toMatchObject({ phase: "failure", brokenRuleId: "3" });
+    expect(until(send(s, act("stay")), inRoom("finalExam"))).toMatchObject({ view: "up", smile: 4 });
   });
 });
 
@@ -191,7 +239,7 @@ describe("required test 7: full run", () => {
       sawTrueEnding ||= s.segment === "trueEnding";
     }
     expect(s).toMatchObject({ phase: "results", depth: 0, hintsShown: 0, missed: [] });
-    expect(rooms).toEqual(["attendance", "library", "finalExam"]);
+    expect(rooms).toEqual(["attendance", "library", "dismissal", "finalExam"]);
     expect(sawTrueEnding).toBe(true);
   });
 });

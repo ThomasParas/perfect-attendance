@@ -6,7 +6,7 @@ import { ROOM_ORDER, ROOMS } from "../content/rooms";
 import { violations } from "./rules";
 import type { Change, Cue, GameEvent, GameState, RoomId, Speaker, Variant, View } from "./types";
 
-const MAX_STEPS = 3;
+const MAX_STEPS = 4;
 const MAX_SMILE = 5;
 
 export function initialState(): GameState {
@@ -34,7 +34,7 @@ export function initialState(): GameState {
     feedback: [],
     register: [],
     faded: [],
-    sheets: { attendance: "A", library: "A", finalExam: "A" },
+    sheets: { attendance: "A", library: "A", dismissal: "A", finalExam: "A" },
   };
 }
 
@@ -206,7 +206,7 @@ function lookAt(s: GameState, view: View): GameState {
   return run({ ...(s.view === "down" ? stepCloser(s) : s), view });
 }
 
-/** She moves only as the player looks up from the page, at most three steps per beat. */
+/** She moves only as the player looks up from the page, at most four steps per beat. */
 function stepCloser(s: GameState): GameState {
   if (!s.scene.includes("substitute")) return s;
   // The first look of the room finds her at the front.

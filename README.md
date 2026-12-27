@@ -10,11 +10,11 @@ You're trapped in a cursed classroom where everything written is binding, everyt
 
 ## How it plays
 
-Read the rules on your desk. Look up. Notice what changed. Then act on what the rule actually says.
+Read the rules on your desk. Look around the room. Notice what changed. Then act on what the rule actually says. There are four rooms.
 
 - **Reading is the survival skill.** The puzzles turn on words like *if*, *unless* and *until*, on checking what people say against what is written, and on finding the line that proves it.
 - **The page is the safest place in the game.** There are no timers, and nothing moves while you read.
-- **Mistakes send you back to the text.** The game shows you the rule you broke. When you try again, the first two rooms change a rule, so you have to read it again.
+- **Mistakes send you back to the text.** The game shows you the rule you broke. When you try again, the first three rooms change a rule, so you have to read it again.
 
 | Key | Does |
 |---|---|
@@ -52,7 +52,7 @@ Open the address it prints. Use a current desktop browser with a window of at le
 
 ## How it's built
 
-TypeScript, Vite, plain DOM with SVG and CSS, and the Web Audio API. No framework and no runtime libraries; the only packages that ship are fonts.
+TypeScript, Vite, plain DOM with SVG and CSS, and the Web Audio API. The 3D classroom is flat drawings stood at different depths with CSS transforms. No framework and no runtime libraries; the only packages that ship are fonts.
 
 ```
 src/content/   rooms, rules and dialogue, as data

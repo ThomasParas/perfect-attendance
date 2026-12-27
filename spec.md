@@ -19,6 +19,18 @@ A browser-based horror game about reading carefully. Ages 13+. About 10 minutes.
 
 ---
 
+### Changes approved on Sunday, Dec 27, 2026
+
+After playing the first live version, the author approved these changes. They override anything older in this file.
+
+1. A new room, **Dismissal**, between the Library and the Final Exam (section 5.2b).
+2. The room is shown in 3D. The existing drawings stand at different depths, and the camera turns left and right and tilts down to the desk. With reduced motion on, the view cuts instead.
+3. The Substitute may come up to four steps closer per beat, not three. On the fourth, her face fills much of the view.
+4. When looking another way is the only way forward, that look button pulses about once a second. With reduced motion on, it stays lit instead.
+5. Chairs and desks stand on the floor, and the depth 3 jacket clearly hangs on its chair.
+
+---
+
 ## 1. Story bible (contains spoilers)
 
 At 2:17 p.m., a teacher called the roll. Theo, Mina, Oskar and Juno answered. The teacher then called **Wren**, the player character. Wren was home sick, so nobody should have answered.
@@ -88,7 +100,7 @@ Actions appear as buttons and can be chosen from any view. The rule sheet can be
 ### Reading is safe
 - **There are no timers anywhere.** Slow readers are never penalized.
 - The Substitute never moves while the player is in the Down view.
-- When the player leaves the Down view, she may be one step closer (maximum 3 steps per beat). This is atmosphere only and never causes failure.
+- When the player leaves the Down view, she may be one step closer (maximum 4 steps per beat). This is atmosphere only and never causes failure.
 - Things in the room change only while they are out of view.
 
 ### Failure
@@ -106,12 +118,13 @@ Actions appear as buttons and can be chosen from any view. The rule sheet can be
 |---|---|---|
 | **1. Attendance** | Conditions ("if"), checking claims against text | Theo |
 | **2. Library** | "Unless," "until," unreliable speech, choosing evidence | Mina |
-| **3. Final Exam** | Careful detail, inference across all three rooms | Oskar, Juno |
+| **3. Dismissal** | "While," "otherwise," checking a claim against a sign and a clock | Nobody |
+| **4. Final Exam** | Careful detail, inference across all four rooms | Oskar, Juno |
 
 ### The hidden puzzle
-The first letters of the rules spell a message across the three rooms:
+The first letters of the rules spell a message across the four rooms:
 
-**Y-O-U / A-R-E / A-B-S-E-N-T**
+**Y-O-U / A-R-E / N-O-W / A-B-S-E-N-T**
 
 This is both a clue and the literal answer to the last question. **Every variant of a room must keep the same first letters.** The first letter of each rule must be the first character on its line. Rule numbers may sit in a separate column.
 
@@ -284,11 +297,63 @@ Prompt: **Which answer can't be true?** The player selects a line on the right p
 
 SUBSTITUTE, from very close, off screen: "You weren't meant to do the reading."
 
+The player looks down, then up, and is in Dismissal.
+
+---
+
+### 5.2b Room 3: Dismissal
+
+A telephone hangs on the right wall with a sign beside it. The door is back, and closed. The clock still reads 2:17. Theo and Mina are gone.
+
+**Rule sheet, variant A**
+> 1. Never answer the phone while its sign says OUT OF ORDER.
+> 2. Otherwise, answer it whenever it rings.
+> 3. When the clock and a voice disagree, believe the clock.
+
+**Rule sheet, variant B**
+> 1. Never answer the phone while its sign says IN ORDER.
+> 2. Otherwise, answer it whenever it rings.
+> 3. When the clock and a voice disagree, believe the clock.
+
+**Beat D.1** (Sign: **OUT OF ORDER**)
+The phone rings. The player looks right.
+SUBSTITUTE: "It works, Wren. The sign says so. Answer it."
+
+| Action | Variant A | Variant B |
+|---|---|---|
+| `[Answer the phone]` | FAIL (rule 1) | **SAFE** |
+| `[Let it ring]` | **SAFE** | FAIL (rule 2) |
+
+While the player is not looking right, the sign changes to **IN ORDER**.
+
+**Beat D.2** (Sign: **IN ORDER**)
+The phone rings again.
+SUBSTITUTE: "Leave it, Wren. It's out of order."
+
+| Action | Variant A | Variant B |
+|---|---|---|
+| `[Answer the phone]` | **SAFE** | FAIL (rule 1) |
+| `[Let it ring]` | FAIL (rule 2) | **SAFE** |
+
+Whenever the player safely answers, PHONE: "Is Wren there today?" Then: The line goes dead.
+Whenever the player safely lets it ring: The phone stops ringing.
+
+**Beat D.3** (Clock: 2:17)
+The door opens.
+SUBSTITUTE: "It's three o'clock. You may go."
+
+| Action | Result |
+|---|---|
+| `[Leave the room]` | FAIL (rule 3) |
+| `[Stay in your seat]` | **SAFE** |
+
+After a failure, the sign (or, for rule 3, the clock) is shown beside the broken rule.
+
 The player looks down, then up, and is in the Final Exam.
 
 ---
 
-### 5.3 Room 3: Final Exam
+### 5.3 Room 4: Final Exam
 
 The register lies open. A pen rests on it.
 
@@ -350,7 +415,7 @@ A text field appears beside **Wren**. Trim spaces and ignore case.
 
 **Hints** (one per unrecognized word, and one each time the player returns from the bad ending)
 1. Theo: *"She checks what the rules say. She never checks how they start."*
-2. All three rule sheets are laid side by side.
+2. All four rule sheets are laid side by side.
 3. The first letter of every rule darkens.
 4. Juno: *"Read down, not across."*
 
@@ -382,7 +447,7 @@ A `[Look for a note]` button also reveals the next hint at any time, with no pen
 ## 6. Art direction
 
 - **Palette:** washed-out yellow, institutional green, photocopy gray. Flat light with no visible source.
-- **Method:** layered 2D scenes in SVG and CSS, with film grain and slight parallax. No 3D.
+- **Method:** layered 2D scenes in SVG and CSS, with film grain and slight parallax, standing at different depths in a 3D room.
 - **Rule sheets:** crisp, high contrast and easy to read. Never distort text the player needs.
 - **Handwriting:** a distinct style for each classmate, always with a plain-text option.
 
@@ -440,7 +505,7 @@ README.md
 ### Core types
 
 ```ts
-type RoomId = "attendance" | "library" | "finalExam";
+type RoomId = "attendance" | "library" | "dismissal" | "finalExam";
 type Variant = "A" | "B";
 type View = "down" | "up" | "left" | "right";
 
@@ -485,10 +550,10 @@ interface GameState {
 Safe and failing actions must be **calculated** from `violatedBy`, not hard-coded. The SAFE and FAIL labels in section 5 are the expected test results.
 
 ### Required tests
-1. **One safe action:** beats 1.1, 1.2, 2.1, 2.2, 2.3 and 3.1 each have exactly one action that violates no rule, in every variant.
+1. **One safe action:** beats 1.1, 1.2, 2.1, 2.2, 2.3, D.1, D.2, D.3 and 3.1 each have exactly one action that violates no rule, in every variant.
 2. **Expected results:** every calculated result matches the tables in section 5.
-3. **Hidden message:** first letters spell `YOU`, `ARE` and `ABSENT` in every variant.
-4. **Variants differ:** in rooms 1 and 2, at least one beat has a different safe action in A and B.
+3. **Hidden message:** first letters spell `YOU`, `ARE`, `NOW` and `ABSENT` in every variant.
+4. **Variants differ:** in rooms 1, 2 and 3, at least one beat has a different safe action in A and B.
 5. **Endings:** `absent`, ` ABSENT ` and `Absent` reach the true ending; `present` reaches the bad one; other words reach neither.
 6. **Reading is safe:** `hostSteps` never changes in the Down view.
 7. **Full run:** the shortest correct path reaches the true ending from the first screen.
@@ -538,7 +603,7 @@ Then show one example, using the actual rule: *"'Until every name is marked' mea
 **If time runs short, cut in this order:** parallax, print button, depths 3–4, Room 1 variant B, Room 2 variant B. **Never cut:** the Substitute answering "Present," the fifth voice, or either ending. If a variant is cut, reduce test 4 to match and say so in the README.
 
 ### Out of scope
-Free movement, 3D, voice acting, speech recognition, live AI, accounts, payments, teacher dashboards, multiplayer, a level editor, and languages other than English.
+Free movement, modeled 3D characters, voice acting, speech recognition, live AI, accounts, payments, teacher dashboards, multiplayer, a level editor, and languages other than English.
 
 ---
 

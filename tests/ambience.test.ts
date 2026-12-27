@@ -112,6 +112,17 @@ describe("poses", () => {
   });
 });
 
+describe("the phone on the wall", () => {
+  test("rings until it is answered or gives up, and is quiet after that", () => {
+    expect(poseOf(until(initialState(), (s) => s.room === "dismissal"), "phone")).toBeNull();
+    expect(poseOf(at("D.1"), "phone")).toBe("ringing");
+    expect(poseOf(until(at("D.1"), showing("The phone stops ringing.")), "phone")).toBe("quiet");
+    expect(poseOf(at("D.2"), "phone")).toBe("ringing");
+    expect(poseOf(until(at("D.2"), showing("Is Wren there today?")), "phone")).toBe("offHook");
+    expect(poseOf(at("D.3"), "phone")).toBe("quiet");
+  });
+});
+
 describe("depth", () => {
   test("adds one kind of wrongness at a time and keeps the earlier ones", () => {
     expect(depthChanges(0)).toEqual({ bag: false, twinRoom: false, jacket: false, thirteenthHour: false, figure: false });

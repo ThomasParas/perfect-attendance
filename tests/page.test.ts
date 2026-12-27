@@ -149,6 +149,27 @@ test("Room 1's failure screen shows the broken rule beside the class list", () =
   expect($(".evidence .list")?.textContent).toContain("Mina");
 });
 
+test("Dismissal's failure screen shows the sign or the clock beside the broken rule", () => {
+  const ringing = until(start, atBeat("D.1"));
+  draw(send(ringing, act("answer")));
+  expect($(".evidence .rules")?.textContent).toContain("Never answer the phone while its sign says OUT OF ORDER.");
+  expect($(".evidence .phone-sign")?.textContent).toBe("OUT OF ORDER");
+  draw(send(until(start, atBeat("D.2")), act("letItRing")));
+  expect($(".evidence .phone-sign")?.textContent).toBe("IN ORDER");
+  draw(send(until(start, atBeat("D.3")), act("leave")));
+  expect($(".evidence .phone-sign")).toBeNull();
+  expect($(".evidence .clock")?.getAttribute("aria-label")).toBe("The clock, stopped at 2:17");
+});
+
+test("the sign beside the phone is real text, and only in Dismissal", () => {
+  draw(send(until(start, atBeat("D.1")), look("right")));
+  expect($("#scene .phone-sign")?.textContent).toBe("OUT OF ORDER");
+  draw(send(until(start, atBeat("D.2")), look("right")));
+  expect($("#scene .phone-sign")?.textContent).toBe("IN ORDER");
+  draw(send(firstQuestion, look("right")));
+  expect($("#scene .phone-sign")).toBeNull();
+});
+
 test("names for the register appear only while looking at it", () => {
   const register = send(until(start, (s) => s.phase === "playing" && currentCue(s)?.kind === "register"), look("down"));
   draw(register);
@@ -206,6 +227,82 @@ describe("on a phone, where the desk scrolls", () => {
     expect($("#scene")!.scrollTop).toBe(120);
     draw(send(register, look("up")));
     expect($("#scene")!.scrollTop).toBe(0);
+  });
+});
+
+describe("turning to look", () => {
+  const TURN = 2000; // longer than any turn
+  const facing = (side: string) => $(`.facing.${side}`)!;
+  const people = (side: string) => [...facing(side).querySelectorAll("[role=img]")].map((el) => el.getAttribute("aria-label"));
+  const plea = until(start, (s) => {
+    const cue = currentCue(s);
+    return s.phase === "playing" && cue?.kind === "look" && cue.disabledAction !== undefined;
+  });
+  /** Looking at Theo, who will be gone the moment the player looks away. */
+  const watchingTheo = send(plea, look("down"), look("left"));
+  afterEach(() => document.documentElement.classList.remove("still"));
+
+  test("someone who vanishes stays in sight until the camera has turned away", () => {
+    draw(watchingTheo);
+    vi.advanceTimersByTime(TURN);
+    expect(people("left")).toContain("Theo");
+    const away = send(watchingTheo, look("up"));
+    expect(away.misplaced).toContain("Theo");
+    draw(away);
+    expect(people("left")).toContain("Theo");
+    vi.advanceTimersByTime(TURN);
+    expect(people("left")).toEqual([]);
+    draw(send(away, look("left")));
+    expect(people("left")).not.toContain("Theo");
+  });
+
+  test("a line that changes mid-turn does not cut the turn short", () => {
+    draw(watchingTheo);
+    const away = send(watchingTheo, look("up"));
+    draw(away);
+    draw(away);
+    expect(people("left")).toContain("Theo");
+  });
+
+  test("screen readers find only what the player faces, even mid-turn", () => {
+    draw(firstQuestion);
+    draw(send(firstQuestion, look("left")));
+    const open = [...root.querySelectorAll("#scene [role=img], #scene .board")].filter((el) => !el.closest("[aria-hidden=true]"));
+    expect(open.length).toBe(5);
+    expect(open.every((el) => facing("left").contains(el))).toBe(true);
+  });
+
+  test("turning from one side to the other passes the Substitute", () => {
+    const left = send(firstQuestion, look("left"));
+    draw(left);
+    vi.advanceTimersByTime(TURN);
+    expect(people("up")).toEqual([]);
+    draw(send(left, look("right")));
+    expect(people("up").join()).toContain("The Substitute");
+    vi.advanceTimersByTime(TURN);
+    expect(people("up")).toEqual([]);
+  });
+
+  test("the desk being left cannot be read, pressed or focused", () => {
+    const register = send(until(start, (s) => s.phase === "playing" && currentCue(s)?.kind === "register"), look("down"));
+    const placed = send(register, { type: "PLACE_NAME", name: "Theo" });
+    draw(placed);
+    draw(send(placed, look("up")));
+    expect(keys('#scene [data-key^="read:"]')).toEqual([]);
+    const desk = $("#scene .down");
+    expect(desk?.hasAttribute("inert")).toBe(true);
+    expect(desk?.getAttribute("aria-hidden")).toBe("true");
+    vi.advanceTimersByTime(TURN);
+    expect($("#scene .down")).toBeNull();
+  });
+
+  test("with reduced motion the view cuts, with nothing left behind", () => {
+    document.documentElement.classList.add("still");
+    draw(watchingTheo);
+    draw(send(watchingTheo, look("up")));
+    expect(people("left")).toEqual([]);
+    draw(send(watchingTheo, look("down")));
+    expect($(".world")!.hidden).toBe(true);
   });
 });
 

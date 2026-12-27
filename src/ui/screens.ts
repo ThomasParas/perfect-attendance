@@ -12,6 +12,7 @@ import { ROOMS } from "../content/rooms";
 import { readingRecord } from "../engine/record";
 import type { GameState } from "../engine/types";
 import { classList, ruleRow } from "../views/down";
+import { clock, phoneSign } from "../views/right";
 import { certificate } from "./certificate";
 import { button, h } from "./dom";
 
@@ -47,6 +48,8 @@ export function screenFor(s: GameState, on: ScreenActions): { body: HTMLElement;
             rule ? h("ol", { class: "paper rules" }, ruleRow(rule.id, rule.text)) : null,
             // Both of Room 1's mistakes are explained by the list, so show it beside the rule.
             s.room === "attendance" && classList(),
+            // Likewise the sign and the clock in Dismissal. The player may never have looked.
+            s.room === "dismissal" && (rule?.id === "3" ? clock(s) : phoneSign(s)),
           ),
           h("p", {}, FAILURE_LINE),
         ),

@@ -1,4 +1,3 @@
-import type { RoomId } from "../engine/types";
 import { faceArt } from "./face";
 import { INK, mixColor, seeded, svg } from "./svg";
 
@@ -21,38 +20,68 @@ function shelves(x: number, width: number, seed: number): string {
   return art;
 }
 
-/** The front of the room. It is the same room every time. */
-export function frontWall(room: RoomId): SVGSVGElement {
-  const tiles = Array.from({ length: 13 }, (_, i) => `<path d="M${i * 107} 0L${100 + i * 90} 56"/>`).join("");
-  const boards = Array.from({ length: 15 }, (_, i) => `<path d="M${-160 + i * 115} 500L${100 + i * 77} 400"/>`).join("");
-  const panels = Array.from({ length: 19 }, (_, i) => `<path d="M${100 + i * 60} 300V392"/>`).join("");
-  const notices = `<g fill="#e4dfc6" stroke="${INK}" stroke-opacity=".35"><rect x="724" y="96" width="38" height="50"/><rect x="772" y="104" width="34" height="42"/><rect x="730" y="156" width="46" height="34"/></g>
-    <g fill="#94655a"><circle cx="743" cy="100" r="2.4"/><circle cx="789" cy="108" r="2.4"/><circle cx="753" cy="160" r="2.4"/></g>`;
+/** One wall of the classroom, stretched to fit however wide the room is. All four are the same. */
+export function wallArt(): SVGSVGElement {
+  const panels = Array.from({ length: 19 }, (_, i) => `<path d="M${i * 60} 246V336"/>`).join("");
   return svg(
-    "0 0 1280 500",
-    `<rect width="1280" height="500" fill="#d0c99e"/>
-     <path d="M0 0H1280L1180 56H100Z" fill="#bdb893"/><g stroke="#8f8b6c" stroke-width="1.2" opacity=".7">${tiles}<path d="M55 28H1225"/></g>
-     <path d="M0 0L100 56V400L0 500Z" fill="#b9b286"/><path d="M1280 0L1180 56V400L1280 500Z" fill="#b5ae83"/>
-     <path d="M0 330L100 300V400L0 500ZM1280 330L1180 300V400L1280 500Z" fill="#62785f"/>
-     <rect x="100" y="300" width="1080" height="92" fill="#708a6f"/><g stroke="#4f6551" stroke-width="1.2" opacity=".55">${panels}</g>
-     <rect x="100" y="295" width="1080" height="7" fill="#546a56"/><rect x="100" y="390" width="1080" height="12" fill="#465747"/>
-     <path d="M100 402H1180L1280 500H0Z" fill="#a19a78"/><g stroke="#7a745a" stroke-width="1.2" opacity=".6">${boards}<path d="M62 440H1220"/></g>
-     ${room === "library" ? shelves(700, 440, 11) : notices}
-     <g stroke="${INK}" stroke-opacity=".5"><path d="M330 372H440V300Q385 282 330 300Z" fill="#59615a"/>
-       <path d="M210 384H600L624 410H186Z" fill="#b7a474"/><rect x="186" y="410" width="438" height="12" fill="#85754d"/><rect x="200" y="422" width="410" height="78" fill="#5f7061"/></g>`,
-    { preserveAspectRatio: "xMidYMin slice" },
+    "0 0 1080 346",
+    `<rect width="1080" height="346" fill="#d0c99e"/><rect width="1080" height="7" fill="#a9a47f"/>
+     <rect y="244" width="1080" height="92" fill="#708a6f"/><g stroke="#4f6551" opacity=".55">${panels}</g>
+     <rect y="238" width="1080" height="7" fill="#546a56"/><rect y="334" width="1080" height="12" fill="#465747"/>`,
+    { preserveAspectRatio: "none" },
   );
 }
 
-/** The wall beside the classmates, or beside the door. */
-export function sideWall(): SVGSVGElement {
-  const panels = Array.from({ length: 23 }, (_, i) => `<path d="M${i * 58} 292V404"/>`).join("");
+export function noticesArt(): SVGSVGElement {
   return svg(
-    "0 0 1280 500",
-    `<rect width="1280" height="500" fill="#d0c99e"/><rect width="1280" height="26" fill="#bdb893"/><path d="M0 26H1280" stroke="#8f8b6c"/>
-     <rect y="292" width="1280" height="112" fill="#708a6f"/><g stroke="#4f6551" stroke-width="1.2" opacity=".5">${panels}</g>
-     <rect y="286" width="1280" height="7" fill="#546a56"/><rect y="400" width="1280" height="13" fill="#465747"/><rect y="413" width="1280" height="87" fill="#a19a78"/>`,
-    { preserveAspectRatio: "xMidYMax slice" },
+    "720 92 90 102",
+    `<g fill="#e4dfc6" stroke="${INK}" stroke-opacity=".35"><rect x="724" y="96" width="38" height="50"/><rect x="772" y="104" width="34" height="42"/><rect x="730" y="156" width="46" height="34"/></g>
+     <g fill="#94655a"><circle cx="743" cy="100" r="2.4"/><circle cx="789" cy="108" r="2.4"/><circle cx="753" cy="160" r="2.4"/></g>`,
+  );
+}
+
+export function shelvesArt(): SVGSVGElement {
+  return svg("0 70 440 330", shelves(0, 440, 11), { preserveAspectRatio: "xMinYMax slice" });
+}
+
+/** The teacher's desk, on four legs, with a gap below the front panel. */
+export function teacherDeskArt(): SVGSVGElement {
+  const leg = (x: number) => `<path d="M${x} 62H${x + 16}V184H${x}Z" fill="#6f6240"/><path d="M${x + 11} 62H${x + 16}V184H${x + 11}Z" fill="#544a30"/>`;
+  return svg(
+    "0 0 440 196",
+    `<ellipse cx="220" cy="184" rx="216" ry="10" fill="#2b2a1e" opacity=".4"/>
+     <g stroke="${INK}" stroke-opacity=".55"><path d="M56 60H70V160H56ZM370 60H384V160H370Z" fill="#4a412a"/>
+       ${leg(22)}${leg(402)}<rect x="38" y="62" width="364" height="84" fill="#5f7061"/><path d="M38 62H402V72H38Z" fill="#46544a" stroke="none"/>
+       <rect x="284" y="78" width="104" height="60" fill="#697b6b"/><path d="M284 108H388M328 93h16M328 123h16" fill="none"/>
+       <path d="M40 14H400L436 46H4Z" fill="#b7a474"/><rect x="4" y="46" width="432" height="16" fill="#85754d"/></g>
+     <path d="M96 24h74l-4 14H88ZM102 21h74l-4 14H94Z" fill="#e9e4cd" stroke="${INK}" stroke-opacity=".4"/><path d="M196 32l44-6" stroke="#94655a" stroke-width="3"/>`,
+  );
+}
+
+/** Her chair: a back on two posts, a seat, and a stand with feet. */
+export function teacherChairArt(): SVGSVGElement {
+  return svg(
+    "0 0 130 210",
+    `<ellipse cx="65" cy="202" rx="50" ry="7" fill="#2b2a1e" opacity=".4"/>
+     <g stroke="${INK}" stroke-width="1.4"><path d="M65 138V188" stroke-width="11"/><path d="M65 138V188" stroke="#7d817b" stroke-width="8"/>
+       <path d="M65 184L22 200M65 184L108 200M65 184V203" fill="none" stroke="#3b3e39" stroke-width="7" stroke-linecap="round"/>
+       <path d="M40 76V126M90 76V126" stroke="#3b3e39" stroke-width="8"/>
+       <path d="M14 12Q65 -4 116 12L112 88Q65 98 18 88Z" fill="#59615a"/><path d="M24 19Q65 7 106 19L103 80Q65 88 27 80Z" fill="#69726a" stroke="none"/>
+       <path d="M12 122Q65 112 118 122L122 138Q65 146 8 138Z" fill="#4d554e"/></g>`,
+  );
+}
+
+/** The telephone on the wall in Dismissal. */
+export function phoneArt(state: "quiet" | "ringing" | "offHook"): SVGSVGElement {
+  const handset = `<path d="M16 26C16 12 30 8 34 20C36 34 36 76 34 90C30 102 16 98 16 84C22 74 22 36 16 26Z" fill="#3a3d37" stroke="${INK}"/>`;
+  const keys = Array.from({ length: 12 }, (_, i) => `<rect x="${52 + (i % 3) * 13}" y="${46 + Math.floor(i / 3) * 13}" width="9" height="9" rx="1.5"/>`).join("");
+  const cord = state === "offHook" ? "M26 98C20 118 44 124 38 142S20 160 34 176" : "M26 98C14 122 40 126 34 140S60 150 66 116";
+  return svg(
+    "0 0 104 180",
+    `<path d="${cord}" fill="none" stroke="#3a3d37" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 3"/>
+     <rect x="6" y="4" width="94" height="112" rx="8" fill="#b9b295" stroke="${INK}" stroke-width="1.4"/><rect x="12" y="10" width="28" height="100" rx="6" fill="#8f8a70"/>
+     <rect x="50" y="16" width="40" height="20" rx="2" fill="#55605a"/><g fill="#efebd8" stroke="${INK}" stroke-width=".7">${keys}</g>
+     ${state === "offHook" ? "" : `<g${state === "ringing" ? ' class="ringing"' : ""}>${handset}</g>`}`,
   );
 }
 

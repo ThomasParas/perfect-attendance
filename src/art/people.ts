@@ -84,12 +84,23 @@ function personArt(name: string, pose: Pose | null): string {
     ${mouth}${look.front}${palms}`;
 }
 
-const CHAIR = `<g stroke="${INK}" stroke-width="1"><path d="M52 150V300M128 150V300" stroke="#7b7d77" stroke-width="6"/>
-  <rect x="44" y="146" width="92" height="46" rx="7" fill="#b48a55"/><path d="M50 158H130M50 170H130M50 181H130" stroke="#7e5c34" opacity=".45"/></g>`;
+const SHADOW = `<ellipse cx="90" cy="337" rx="86" ry="6" fill="#2b2a1e" opacity=".38"/>`;
 
-const DESK = `<path d="M22 214H158L176 236H4Z" fill="#cbb98a"/><path d="M22 214H158L176 236H4Z" fill="none" stroke="${INK}" opacity=".35"/>
-  <rect x="4" y="236" width="172" height="9" fill="#8f7f56"/><rect x="12" y="245" width="156" height="46" fill="#77897a"/>
-  <path d="M12 245H168" stroke="#000" opacity=".3" stroke-width="3"/><path d="M18 291V340M162 291V340" stroke="#5c5f59" stroke-width="7"/>`;
+const CHAIR_BACK = `<path d="M54 150V232M126 150V232" stroke="${INK}" stroke-width="9"/><path d="M54 150V232M126 150V232" stroke="#8d918a" stroke-width="6"/>
+  <rect x="44" y="142" width="92" height="36" rx="7" fill="#b48a55"/><path d="M50 154H130M50 166H130" stroke="#7e5c34" opacity=".45"/>
+  <rect x="48" y="188" width="84" height="15" rx="5" fill="#a67e4b"/>`;
+
+/** Behind a desk: the seat and back legs show under the desk's front panel. */
+const CHAIR = `<g stroke="${INK}" stroke-width="1">${CHAIR_BACK}
+  <path d="M54 280V328M126 280V328" stroke-width="8"/><path d="M54 280V328M126 280V328" stroke="#8d918a" stroke-width="5"/></g>`;
+
+/** Turned around, in front of its desk: seat and all four legs in view. */
+const CHAIR_TURNED = `<g stroke="${INK}" stroke-width="1"><path d="M54 232V336M126 232V336M66 250V322M114 250V322" stroke-width="9"/><path d="M66 250V322M114 250V322" stroke="#6d716a" stroke-width="6"/><path d="M54 232V336M126 232V336" stroke="#8d918a" stroke-width="6"/>
+  ${CHAIR_BACK}<path d="M44 238H136L142 252H38Z" fill="#b48a55"/></g>`;
+
+const DESK = `<g stroke="${INK}" stroke-opacity=".6"><path d="M30 291H40V322H30ZM140 291H150V322H140Z" fill="#4b4e48"/><path d="M12 286H23V338H12ZM157 286H168V338H157Z" fill="#6a6e66"/>
+  <rect x="12" y="245" width="156" height="46" fill="#77897a"/><path d="M22 214H158L176 236H4Z" fill="#cbb98a"/><rect x="4" y="236" width="172" height="9" fill="#8f7f56"/></g>
+  <path d="M12 247H168" stroke="#000" opacity=".3" stroke-width="3"/><path d="M9 338H26M154 338H171" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
 
 const PENCIL = `<g class="rolling"><path d="M70 224h38" stroke="#d29b2c" stroke-width="5"/><path d="M108 224l8 0" stroke="#efdcb4" stroke-width="5"/><path d="M114.500 224h3" stroke="${INK}" stroke-width="3"/><path d="M66 224h5" stroke="#b8716a" stroke-width="5"/></g>`;
 
@@ -97,9 +108,17 @@ const BAG = `<g stroke="${INK}" stroke-width="1"><path d="M128 278C128 264 160 2
   <path d="M116 338C112 300 116 280 128 277H160C172 280 176 300 172 338Z" fill="#4c6656"/><path d="M121 312H167V334H121Z" fill="#3f5648"/>
   <path d="M118 296Q144 306 170 296" fill="none" stroke="#2d3a32"/><rect x="140" y="309" width="8" height="8" fill="#c9c5a8"/></g>`;
 
-const JACKET = `<g stroke="${INK}" stroke-width="1" stroke-linejoin="round"><path d="M40 152C52 138 78 136 90 144C102 136 128 138 140 152L146 226H34Z" fill="#8a7447"/>
-  <path d="M40 152C30 176 26 204 28 232L42 234C44 206 46 186 50 168ZM140 152C150 176 154 204 152 232L138 234C136 206 134 186 130 168Z" fill="#7b673e"/>
-  <path d="M72 140Q90 156 108 140L104 152Q90 164 76 152Z" fill="#5f4f2e"/></g>`;
+/** Slung over one corner of the chair, with the wood showing beside it, so nobody could be wearing it. */
+const JACKET = `<g stroke="${INK}" stroke-width="1" stroke-linejoin="round">
+  <path d="M72 137C88 130 124 131 140 139C148 146 149 180 148 232H84C80 204 84 176 74 158C70 150 68 142 72 137Z" fill="#8a7447"/>
+  <path d="M72 137C88 130 124 131 140 139C143 142 145 147 146 154C126 143 96 145 76 161C70 152 68 142 72 137Z" fill="#a08853"/>
+  <path d="M76 161L92 151L104 170L92 184Z" fill="#6b5832"/><path d="M92 184C98 200 96 216 98 232" fill="none"/>
+  <path d="M112 156C106 178 116 200 110 232M128 152C134 176 124 204 130 232M88 194C90 208 88 220 90 232" fill="none" stroke="#4c3e22" opacity=".7"/>
+  <g fill="#e3d6a8" stroke-width=".7"><circle cx="103" cy="196" r="2.4"/><circle cx="103" cy="214" r="2.4"/></g></g>`;
+
+/** One empty sleeve, hanging down in front of the desk. */
+const SLEEVE = `<g stroke="${INK}" stroke-width="1" stroke-linejoin="round"><path d="M126 196C134 190 146 192 149 202C152 228 148 252 151 276L133 279C134 254 128 226 126 196Z" fill="#96804c"/>
+  <path d="M136 204C140 226 138 248 142 270M145 206C146 224 144 240 146 256" fill="none" stroke="#4c3e22" opacity=".7"/><path d="M132 277L152 273L153 286L134 289Z" fill="#6b5832"/><path d="M138 277v10M143 276v10M148 275v10" stroke="#3d321b" opacity=".7"/></g>`;
 
 /** Wren's hair and Wren's pajamas. Wren is at home, sick. */
 const FIGURE = `<g><path d="M24 236C24 176 42 148 78 134H102C138 148 156 176 156 236Z" fill="#b9c3c4"/>
@@ -120,11 +139,13 @@ export interface Seat {
 
 export function seatArt(seat: Seat): SVGSVGElement {
   const parts = seat.figure
-    ? [DESK, FIGURE, CHAIR, seat.jacket ? JACKET : ""] // facing away from everyone
+    ? [SHADOW, DESK, FIGURE, CHAIR_TURNED, seat.jacket ? JACKET + SLEEVE : ""] // facing away from everyone
     : [
-        `<g transform="translate(0 ${seat.pushedIn ? 34 : 0})">${CHAIR}${seat.jacket ? JACKET : ""}</g>`,
+        SHADOW,
+        `<g transform="translate(0 ${seat.pushedIn ? 30 : 0})">${CHAIR}${seat.jacket ? JACKET : ""}</g>`,
         seat.name ? personArt(seat.name, seat.pose ?? null) : "",
         DESK,
+        seat.jacket ? SLEEVE : "",
         seat.pencil ? PENCIL : "",
       ];
   return svg("0 0 180 344", parts.join("") + (seat.bag ? BAG : ""));

@@ -2,11 +2,12 @@ import { describe, expect, test } from "vitest";
 import spec from "../spec.md?raw";
 import * as attendance from "../src/content/attendance";
 import * as common from "../src/content/common";
+import * as dismissal from "../src/content/dismissal";
 import * as endings from "../src/content/endings";
 import * as finalExam from "../src/content/finalExam";
 import * as library from "../src/content/library";
 import * as results from "../src/content/results";
-import { ROOMS } from "../src/content/rooms";
+import { ROOM_ORDER, ROOMS } from "../src/content/rooms";
 import { safeActions, violations } from "../src/engine/rules";
 import type { Cue, RoomId, Variant } from "../src/engine/types";
 
@@ -30,6 +31,16 @@ const CASES: [RoomId, Variant, string, Table][] = [
   ["library", "B", "ARE", {
     "2.1": { "Hand it over": "2", "Refuse, and keep it closed": null, "Refuse, and open it": "1" },
     "2.2": { "Open the book": null, "Do as the whisper says": "3" },
+  }],
+  ["dismissal", "A", "NOW", {
+    "D.1": { "Answer the phone": "1", "Let it ring": null },
+    "D.2": { "Answer the phone": null, "Let it ring": "2" },
+    "D.3": { "Leave the room": "3", "Stay in your seat": null },
+  }],
+  ["dismissal", "B", "NOW", {
+    "D.1": { "Answer the phone": null, "Let it ring": "2" },
+    "D.2": { "Answer the phone": "1", "Let it ring": null },
+    "D.3": { "Leave the room": "3", "Stay in your seat": null },
   }],
   ["finalExam", "A", "ABSENT", { "3.1": { "Put the pen down": "2", "Write in the register": null } }],
   ["finalExam", "B", "ABSENT", { "3.1": { "Put the pen down": "2", "Write in the register": null } }],
@@ -64,7 +75,7 @@ describe.each(CASES)("%s, variant %s", (roomId, variant, letters, table) => {
   });
 });
 
-test.each(["attendance", "library"] as const)(
+test.each(["attendance", "library", "dismissal"] as const)(
   "required test 4: %s has a beat whose safe action differs between A and B",
   (roomId) => {
     const room = ROOMS[roomId];
@@ -75,6 +86,11 @@ test.each(["attendance", "library"] as const)(
   },
 );
 
+test("the rule sheets, in the order the rooms are played, spell the whole message", () => {
+  const letters = ROOM_ORDER.map((id) => ROOMS[id].rules.A.map((r) => r.text[0]).join(""));
+  expect(letters.join(" ")).toBe("YOU ARE NOW ABSENT");
+});
+
 test("every player-facing string from the story appears word for word in spec.md", () => {
   // Drop markdown emphasis and quote markers, then collapse whitespace.
   const plain = (s: string) => s.replace(/[*>]/g, "").replace(/\s+/g, " ");
@@ -83,7 +99,7 @@ test("every player-facing string from the story appears word for word in spec.md
   const captions: string[] = [];
 
   // Every exported string, string list or note in the content files.
-  for (const module of [common, attendance, library, finalExam, endings, results]) {
+  for (const module of [common, attendance, library, dismissal, finalExam, endings, results]) {
     for (const value of Object.values(module as Record<string, unknown>)) {
       if (typeof value === "string") strings.push(value);
       if (Array.isArray(value)) strings.push(...value.filter((v) => typeof v === "string"));

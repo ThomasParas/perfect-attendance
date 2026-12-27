@@ -1,6 +1,6 @@
 import type { Beat, Cue, Prop, Room, Rule } from "../engine/types";
 
-// Room 3. Section 5.3 text. Final: do not edit without changing spec.md.
+// Room 4. Section 5.3 text. Final: do not edit without changing spec.md.
 
 interface Facts {
   playerPresent: boolean; // false: Wren was home sick
@@ -50,7 +50,7 @@ export const MARK_PRESENT = "PRESENT";
 export const WRONG_WORD = "The register will not hold that word.";
 export const LOOK_FOR_NOTE = "Look for a note";
 
-/** Hints 1 and 4. Hint 2 lays out all three rule sheets; hint 3 darkens their first letters. */
+/** Hints 1 and 4. Hint 2 lays out all four rule sheets; hint 3 darkens their first letters. */
 export const HINT_NOTES = [
   { hint: 1, writer: "Theo", text: "She checks what the rules say. She never checks how they start." },
   { hint: 4, writer: "Juno", text: "Read down, not across." },

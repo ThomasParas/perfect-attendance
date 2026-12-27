@@ -7,13 +7,13 @@ M4 is done when two people have finished without help and the confusing moments 
 ## Before they sit down
 
 - Pick people who have not heard the plot, ideally at least one aged 13 to 18. If a player is under 18, get a parent or guardian's OK first.
-- Use a different browser for each person (Safari for Player 1, Chrome for Player 2). So far the game has only been checked in Chromium.
+- Use a different browser for each person (Safari for Player 1, Chrome for Player 2).
 - Use headphones, a window of at least 1280×720, and a fresh page load.
 - Do not write down names. Call them Player 1 and Player 2.
 
 ## Opening the game
 
-In this folder, run `npm run build`, then `npm run preview -- --port 4173 --strictPort`. Open http://localhost:4173 in the player's browser, on this computer. Reload the page between players.
+Open https://thomasparas.github.io/perfect-attendance/ in the player's browser. Give players the game link only: the code repository contains the answers. Reload the page between players.
 
 ## What to say, and nothing else
 
@@ -34,6 +34,9 @@ Start a clock at **Begin**.
 | Library: she asks for the book | | | |
 | Library: the whisper and the lamp | | | |
 | Library: which answer can't be true | | | |
+| Dismissal: the phone rings, do they look right and read the sign? | | | |
+| Dismissal: the phone rings again, do they check the sign again? | | | |
+| Dismissal: stay, or leave | | | |
 | Exam: pen down, or write | | | |
 | Exam: placing the four names | | | |
 | Exam: the last line (count the hints) | | | |
@@ -48,7 +51,8 @@ Watch for these three:
 Also watch these spots, which an AI trial run found unclear:
 
 - "Help Theo" is crossed out. Do they see that they can't press it?
-- With no words on screen, do they follow the bright look button?
+- When looking is the only way forward, do they follow the pulsing look button?
+- Does the turning camera make anyone feel unwell? Reduced motion in the settings switches it off.
 - After failing Room 1, do they notice that rule 2 has changed?
 - "Until every name is marked": do they connect it to the two blank lines?
 

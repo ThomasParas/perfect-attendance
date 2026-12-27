@@ -145,10 +145,10 @@ describe("the room changes only out of view", () => {
 describe("the Substitute's steps", () => {
   const start = () => until(initialState(), atBeat("1.1"));
 
-  test("she comes at most three steps closer in a beat, and it never causes failure", () => {
+  test("she comes at most four steps closer in a beat, and it never causes failure", () => {
     let s = start();
     for (let i = 0; i < 10; i++) s = send(s, look("down"), look("up"));
-    expect(s).toMatchObject({ hostSteps: 3, phase: "playing" });
+    expect(s).toMatchObject({ hostSteps: 4, phase: "playing" });
   });
 
   test("she is at the front of the room when first seen, and again after a retry", () => {
@@ -200,11 +200,11 @@ describe("the Substitute's steps", () => {
         if (after.view === "down") expect(after.hostSteps).toBe(s.hostSteps);
         if (after.hostSteps !== s.hostSteps) moved++;
         if (after.phase === "failure") failures++;
-        expect(after.hostSteps).toBeLessThanOrEqual(3);
+        expect(after.hostSteps).toBeLessThanOrEqual(4);
         s = after;
       }
     }
-    expect([...roomsSeen]).toEqual(["attendance", "library", "finalExam"]);
+    expect([...roomsSeen]).toEqual(["attendance", "library", "dismissal", "finalExam"]);
     expect([...segmentsSeen].sort()).toEqual(["badEnding", "opening", "room", "trueEnding"]);
     expect(moved).toBeGreaterThan(0);
     expect(failures).toBeGreaterThan(0);
