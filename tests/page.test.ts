@@ -106,6 +106,14 @@ test("the page knows the text size the player chose", () => {
   localStorage.clear();
 });
 
+// iPhones draw ◀ and ▶ as blue emoji unless the character after them asks for plain text.
+test("the look arrows are plain text, not emoji", () => {
+  draw(firstQuestion);
+  const labels = $("#nav")!.textContent!;
+  expect(labels).toContain("Left");
+  expect(labels.match(/[◀▶](?!\uFE0E)/g)).toBeNull();
+});
+
 describe("a quick second click", () => {
   const guarded = () => $("#actions")!.classList.contains("settling");
 
@@ -147,6 +155,58 @@ test("names for the register appear only while looking at it", () => {
   expect(keys('#actions [data-key^="tile:"]').length).toBeGreaterThan(0);
   draw(send(register, look("up")));
   expect(keys('#actions [data-key^="tile:"]')).toEqual([]);
+});
+
+describe("on a phone, where the desk scrolls", () => {
+  let shown: Element[];
+  beforeEach(() => {
+    shown = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      shown.push(this);
+    });
+  });
+  afterEach(() => void vi.restoreAllMocks());
+  const at = (kind: string) =>
+    send(until(start, (s) => s.phase === "playing" && currentCue(s)?.kind === kind), look("down"));
+
+  test("a name just written in the register is brought into view", () => {
+    const register = at("register");
+    draw(register);
+    draw(send(register, { type: "PLACE_NAME", name: "Theo" }));
+    expect(shown).toContain($('[data-key="read:Theo"]'));
+  });
+
+  test("the last blank is brought into view once it can be filled", () => {
+    const last = at("lastLine");
+    draw(last);
+    draw(last);
+    expect(shown).toContain($('[data-key="word"]'));
+  });
+
+  test("the book is brought into view when it opens, and not again after that", () => {
+    const closed = until(start, atBeat("2.3"));
+    draw(send(closed, look("down")));
+    const open = until(closed, (s) => s.phase === "playing" && currentCue(s)?.kind === "evidence");
+    draw(open);
+    expect(shown).toContain($(".book"));
+    shown = [];
+    draw(open);
+    expect(shown).not.toContain($(".book"));
+    const answered = reduce(open, correctMove(open));
+    draw(answered);
+    expect(currentCue(answered)).not.toBe(currentCue(open));
+    expect(shown).not.toContain($(".book"));
+  });
+
+  test("the desk stays where the player scrolled it until they look away", () => {
+    const register = at("register");
+    draw(register);
+    $("#scene")!.scrollTop = 120;
+    draw(send(register, { type: "PLACE_NAME", name: "Theo" }));
+    expect($("#scene")!.scrollTop).toBe(120);
+    draw(send(register, look("up")));
+    expect($("#scene")!.scrollTop).toBe(0);
+  });
 });
 
 test("a sound caption stays until the next move, however long that takes", () => {

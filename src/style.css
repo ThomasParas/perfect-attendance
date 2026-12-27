@@ -15,6 +15,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
+/* Two quick taps on the look buttons must not zoom the page. Pinching still does. */
+html { touch-action: manipulation; }
+/* On iPhones, tapping a button several times would select its text and lose the tap. */
+button { -webkit-user-select: none; user-select: none; }
 body { background: var(--night); color: #f3f0e2; font: 1.125rem/1.5 var(--read); }
 p, h1, h2 { margin: 0; }
 ol, ul { list-style: none; margin: 0; padding: 0; }
@@ -142,6 +146,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffe27a; outline-
     repeating-linear-gradient(89.4deg, #0000 0 9px, #7d6c3d14 9px 10px),
     #c3b583;
 }
+/* Brought into view as they appear, clear of a sound caption. */
+.register button, .register input { scroll-margin-block: 3.5rem; }
+/* A sound caption sits over the corner. Leave room to scroll the last line clear of it. */
+@media (max-width: 53.5em) { .down { padding-bottom: 3.5rem; } }
 .down.library { background-color: #a29b78; }
 .down.library.lit { background-color: #d6c68c; }
 .down.library.glowing { background-color: #3a3b2f; }
@@ -272,19 +280,20 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffe27a; outline-
 .report .footer { margin-top: 0.625rem; font-style: italic; }
 
 /* ---- Pause and settings ---- */
-#pause { width: min(30rem, 92vw); padding: 1.5rem 2rem; color: var(--ink); background: var(--card); border: 1px solid #000; }
-#pause[open] { display: grid; gap: 0.75rem; }
+#pause { width: min(30rem, 92vw); height: max-content; padding: 1.5rem min(2rem, 5vw); color: var(--ink); background: var(--card); border: 1px solid #000; }
+/* Plain blocks: in a dialog this tall, iPhones squash grid rows until they overlap. */
+#pause > * + * { margin-top: 0.75rem; }
 #pause::backdrop { background: #0b0e09d9; }
 #pause h2 { font: 700 2rem var(--print); }
 .setting { display: flex; align-items: center; gap: 0.75rem; min-height: 2rem; }
-.sizes { border: 0; margin: 0; padding: 0; gap: 1.25rem; }
+.sizes { min-width: 0; flex-wrap: wrap; border: 0; margin-inline: 0; padding: 0; gap: 0.5rem 1.25rem; }
 .sizes legend { float: left; margin-right: 0.5rem; }
 .sizes label { display: flex; gap: 0.375rem; }
 #pause input { accent-color: var(--green-deep); }
 #pause input[type="checkbox"], #pause input[type="radio"] { width: 1.25rem; height: 1.25rem; margin: 0; }
 #pause input:focus-visible, #pause button:focus-visible { outline-color: #0b5c3b; }
-.volume input { flex: 1; }
-#pause > button { justify-self: start; color: #fff; background: var(--green-deep); }
+.volume input { flex: 1; min-width: 0; }
+#pause > button { color: #fff; background: var(--green-deep); }
 
 .paused * { animation-play-state: paused !important; }
 .still *, .still *::before { animation: none !important; transition: none !important; }

@@ -20,7 +20,8 @@ interface ViewEntry {
   keys: string[];
   render: (s: GameState, send: Send) => HTMLElement;
 }
-const arrow = (glyph: string) => h("span", { "aria-hidden": "true" }, glyph);
+/** U+FE0E keeps iPhones from drawing the arrow as a blue emoji. */
+const arrow = (glyph: string) => h("span", { "aria-hidden": "true" }, glyph.replace(/[◀▲▼▶]/, "$&\uFE0E"));
 const letter = (key: string) => h("span", { class: "key" }, ` (${key})`);
 
 const VIEWS: Record<View, ViewEntry> = {
@@ -94,6 +95,8 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     const body = screen ? screen.body : inRoom ? VIEWS[s.view].render(s, send) : stageView(s);
     // Every screen starts with a heading, so screen readers can say where the player is.
     const heading = body.querySelector("h1") ? [] : [h("h1", { class: "unseen" }, placeName(s))];
+    const scrolled = scene.scrollTop;
+    const wasReading = scene.querySelector(".book") !== null;
     scene.replaceChildren(...heading, body);
     lines.replaceChildren(...(screen ? [] : panelLines(s)));
     actions.replaceChildren(...(screen ? screen.buttons : panelActions(s, send)));
@@ -101,7 +104,7 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     const place = inRoom ? s.view : `${s.phase}:${s.stage}`;
     const moved = place !== lastPlace;
     scene.classList.toggle("arriving", moved);
-    if (moved) scene.scrollTop = 0;
+    scene.scrollTop = moved ? 0 : scrolled; // Safari forgets it when the scene is replaced
     lastPlace = place;
     // At large text sizes the desk scrolls. The arrow keys look around, so let
     // keyboard players focus the desk and use Page Down or Space.
@@ -140,7 +143,12 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     if (kept) kept.focus();
     else if (!nav.contains(document.activeElement) || nav.hidden) (find("continue") ?? lines).focus();
 
-    // On a small screen with large text the page scrolls. Show what just changed.
+    // On a phone the desk scrolls. Show the line to read or fill, or the book as it opens.
+    if (!moved) {
+      const due = scene.querySelector(".register button, .register input") ?? (wasReading ? null : scene.querySelector(".book"));
+      if (due) due.scrollIntoView({ block: "nearest" });
+    }
+    // On a small screen with large text the page scrolls too. Show what just changed.
     (moved ? frame : lines).scrollIntoView({ block: "nearest" });
   };
 }
