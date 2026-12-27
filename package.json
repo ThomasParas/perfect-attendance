@@ -1,0 +1,25 @@
+{
+  "name": "perfect-attendance",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/architects-daughter": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@fontsource/covered-by-your-grace": "^6.0.0",
+    "@fontsource/old-standard-tt": "^6.0.0",
+    "@fontsource/reenie-beanie": "^6.0.0",
+    "@fontsource/shadows-into-light": "^6.0.0"
+  }
+}
