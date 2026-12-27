@@ -6,6 +6,7 @@
 |---|---|---|---|
 | [Vite](https://vite.dev) | 8.4.6 | MIT | Dev server and static build |
 | [Vitest](https://vitest.dev) | 5.1.2 | MIT | Tests |
+| [happy-dom](https://github.com/capricorn86/happy-dom) | 21.0.4 | MIT | Tests |
 | [TypeScript](https://www.typescriptlang.org) | 7.1.2 | Apache-2.0 | Type checking |
 
 ## Fonts (shipped with the game)
@@ -33,3 +34,5 @@ No third-party assets. All art is SVG and CSS written for this project. All soun
 ## Demo video and pitch deck
 
 Made with [Playwright](https://playwright.dev) (Apache-2.0) and [FFmpeg](https://ffmpeg.org). They show only this game's own screens and sound, and use the fonts above.
+
+Playwright, with its Chromium, Firefox and WebKit browsers, and [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) were also used to check the finished game. None of these ship with it.
