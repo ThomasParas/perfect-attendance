@@ -13,13 +13,32 @@ import { screenFor } from "./screens";
 
 type Send = (e: GameEvent) => void;
 
-const VIEWS: Record<View, { label: string; keys: string[]; render: (s: GameState, send: Send) => HTMLElement }> = {
-  left: { label: "◀ Left (A)", keys: ["a", "arrowleft"], render: leftView },
-  up: { label: "▲ Up (W)", keys: ["w", "arrowup"], render: upView },
-  down: { label: "▼ Down (S)", keys: ["s", "arrowdown"], render: downView },
-  right: { label: "Right (D) ▶", keys: ["d", "arrowright"], render: rightView },
+interface ViewEntry {
+  /** What the player finds there, for screen readers. True in every room. */
+  place: string;
+  label: (Node | string)[];
+  keys: string[];
+  render: (s: GameState, send: Send) => HTMLElement;
+}
+const arrow = (glyph: string) => h("span", { "aria-hidden": "true" }, glyph);
+const letter = (key: string) => h("span", { class: "key" }, ` (${key})`);
+
+const VIEWS: Record<View, ViewEntry> = {
+  left: { place: "Your classmates' desks", label: [arrow("◀ "), "Left", letter("A")], keys: ["a", "arrowleft"], render: leftView },
+  up: { place: "The front of the room", label: [arrow("▲ "), "Up", letter("W")], keys: ["w", "arrowup"], render: upView },
+  down: { place: "Your desk", label: [arrow("▼ "), "Down", letter("S")], keys: ["s", "arrowdown"], render: downView },
+  right: { place: "The clock and the window", label: ["Right", letter("D"), arrow(" ▶")], keys: ["d", "arrowright"], render: rightView },
 };
 const VIEW_NAMES = Object.keys(VIEWS) as View[];
+
+/** Names the current screen, for the ones that show no title of their own. */
+function placeName(s: GameState): string {
+  if (s.phase === "contentNote") return "Content note";
+  if (s.phase === "failure") return "The rule to read again";
+  if (s.stage === "bedroom") return "A bedroom";
+  if (s.stage === "front") return "The classroom, from the front";
+  return VIEWS[s.view].place;
+}
 
 /** Builds the page once and returns a function that draws a state into it. */
 export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
@@ -33,7 +52,8 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
   const actions = h("div", { id: "actions" });
   const nav = h("nav", { id: "nav", "aria-label": "Look" });
   const navButtons = VIEW_NAMES.map((view) => {
-    const el = button(`look:${view}`, VIEWS[view].label, () => send({ type: "LOOK", view }));
+    const el = button(`look:${view}`, "", () => send({ type: "LOOK", view }));
+    el.replaceChildren(...VIEWS[view].label);
     nav.append(el);
     return { view, el };
   });
@@ -71,13 +91,17 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     const screen = screenFor(s, { next: () => send({ type: "CONTINUE" }), restart });
     const inRoom = !screen && s.stage === "room";
 
-    scene.replaceChildren(screen ? screen.body : inRoom ? VIEWS[s.view].render(s, send) : stageView(s));
+    const body = screen ? screen.body : inRoom ? VIEWS[s.view].render(s, send) : stageView(s);
+    // Every screen starts with a heading, so screen readers can say where the player is.
+    const heading = body.querySelector("h1") ? [] : [h("h1", { class: "unseen" }, placeName(s))];
+    scene.replaceChildren(...heading, body);
     lines.replaceChildren(...(screen ? [] : panelLines(s)));
     actions.replaceChildren(...(screen ? screen.buttons : panelActions(s, send)));
 
     const place = inRoom ? s.view : `${s.phase}:${s.stage}`;
-    scene.classList.toggle("arriving", place !== lastPlace);
-    if (place !== lastPlace) scene.scrollTop = 0;
+    const moved = place !== lastPlace;
+    scene.classList.toggle("arriving", moved);
+    if (moved) scene.scrollTop = 0;
     lastPlace = place;
     // At large text sizes the desk scrolls. The arrow keys look around, so let
     // keyboard players focus the desk and use Page Down or Space.
@@ -115,5 +139,8 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     const kept = focusedKey && !nav.contains(document.activeElement) ? find(focusedKey) : null;
     if (kept) kept.focus();
     else if (!nav.contains(document.activeElement) || nav.hidden) (find("continue") ?? lines).focus();
+
+    // On a small screen with large text the page scrolls. Show what just changed.
+    (moved ? frame : lines).scrollIntoView({ block: "nearest" });
   };
 }

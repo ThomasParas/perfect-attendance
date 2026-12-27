@@ -22,24 +22,66 @@ const keys = (selector: string) => [...root.querySelectorAll<HTMLElement>(select
 const start = initialState();
 const firstQuestion = until(start, atBeat("1.1"));
 
+/** Visits every state of a clean run, looking all four ways, then a failure and the bad ending. */
+function everyScreen(visit: (s: GameState) => void) {
+  const around = (s: GameState) => {
+    visit(s);
+    if (s.phase === "playing" && s.stage === "room") {
+      for (const view of ["left", "up", "right", "down"] as const) visit(send(s, look(view)));
+    }
+  };
+  const play = (from: GameState, word: string) => {
+    let s = from;
+    for (let i = 0; i < 400 && s.phase !== "results"; i++) {
+      around(s);
+      const cue = currentCue(s)?.kind;
+      if (cue === "endChoice") s = send(s, { type: "END_CHOICE", choice: "results" });
+      else if (cue === "lastLine" && s.phase === "playing") s = send(s, look("down"), { type: "WRITE_WORD", word });
+      else s = reduce(s, correctMove(s));
+    }
+    around(s);
+    expect(s.phase).toBe("results");
+  };
+  play(start, "absent");
+  play(start, "present");
+  around(send(firstQuestion, act("sayPresent")));
+}
+
+describe("screen readers", () => {
+  test("every screen starts with one heading that says where the player is", () => {
+    const wrong = new Set<string>();
+    const places = new Set<string>();
+    everyScreen((s) => {
+      draw(s);
+      const headings = root.querySelectorAll("h1");
+      const [first] = root.querySelectorAll("h1, h2, p, li, button, [role=img]");
+      const place = headings[0]?.textContent?.trim();
+      if (headings.length !== 1 || !place || first !== headings[0]) wrong.add(`${s.phase} ${s.stage} ${s.view}`);
+      else places.add(place);
+    });
+    expect([...wrong]).toEqual([]);
+    // Four views, the content note and title, a failure, the bedroom, the front and the results.
+    expect(places.size).toBe(10);
+  });
+
+  test("the scene comes before what is said, then the choices, then looking around", () => {
+    draw(firstQuestion);
+    const order = [...root.querySelectorAll("#scene, #lines, #actions, #nav")].map((el) => el.id);
+    expect(order).toEqual(["scene", "lines", "actions", "nav"]);
+  });
+});
+
 describe("keyboard", () => {
   // Safari skips buttons and checkboxes unless they ask to be a tab stop.
   test("every control in the whole game is a tab stop", () => {
     mountSettings(root, { onChange() {}, onPause() {}, onResume() {} });
     const missed = new Set<string>();
-    const collect = (s: GameState) => {
+    everyScreen((s) => {
       draw(s);
       for (const el of root.querySelectorAll("button, input")) {
         if (el.getAttribute("tabindex") !== "0") missed.add(el.outerHTML);
       }
-    };
-    let s = start;
-    for (let i = 0; i < 400 && s.phase !== "results"; i++) {
-      collect(s);
-      s = reduce(s, currentCue(s)?.kind === "endChoice" ? { type: "END_CHOICE", choice: "results" } : correctMove(s));
-    }
-    collect(s);
-    expect(s.phase).toBe("results");
+    });
     expect([...missed]).toEqual([]);
   });
 
@@ -50,6 +92,18 @@ describe("keyboard", () => {
     expect(keys("#actions button").every((key) => key?.startsWith("act:"))).toBe(true);
     expect(document.activeElement).toBe($("#lines"));
   });
+});
+
+// The layout moves "Pause and settings" out of the way by this attribute. Without it,
+// the button covers "Right" at larger text sizes on narrow laptops.
+test("the page knows the text size the player chose", () => {
+  mountSettings(root, { onChange() {}, onPause() {}, onResume() {} });
+  expect(document.documentElement.dataset.text).toBe("100");
+  const large = root.querySelector<HTMLInputElement>('input[value="150"]')!;
+  large.checked = true;
+  large.dispatchEvent(new Event("change"));
+  expect(document.documentElement.dataset.text).toBe("150");
+  localStorage.clear();
 });
 
 describe("a quick second click", () => {

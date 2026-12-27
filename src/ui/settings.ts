@@ -67,6 +67,7 @@ export function motionReduced(settings: Settings): boolean {
 function applyToPage(settings: Settings) {
   const root = document.documentElement;
   root.style.fontSize = `${settings.textSize}%`;
+  root.dataset.text = String(settings.textSize); // the layout makes room for larger text
   root.classList.toggle("plain-font", settings.plainFont);
   root.classList.toggle("still", motionReduced(settings));
   root.classList.toggle("no-captions", !settings.captions);
