@@ -4,6 +4,8 @@ A browser horror game about reading carefully. Ages 13+, about 10 minutes.
 
 **[Play it in your browser](https://thomasparas.github.io/perfect-attendance/)**
 
+![The desk in Room 1: a carved warning, a sheet of three rules, and a class list with two blank lines. The Substitute is calling on Wren, who has three choices.](docs/screenshot.png)
+
 You're trapped in a cursed classroom where everything written is binding, everything spoken might be a lie, and careful reading is the only way out.
 
 > **Content note:** This game contains unsettling images, an eerie teacher figure and themes of disappearance. There is no violence and there are no jump scares.

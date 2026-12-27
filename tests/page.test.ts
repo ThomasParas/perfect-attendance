@@ -143,6 +143,45 @@ test("things in the room are drawn over its walls, not sorted among them", () =>
   expect(shell.compareDocumentPosition(things) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
+describe("more below", () => {
+  const scrollable = (height: number) => {
+    const scene = $("#scene")!;
+    Object.defineProperty(scene, "clientHeight", { value: 400, configurable: true });
+    Object.defineProperty(scene, "scrollHeight", { value: height, configurable: true });
+    return scene;
+  };
+  const cue = () => !$("#more")!.hidden;
+
+  test("shows while the desk has more to read, and goes once the player reaches the end", () => {
+    const scene = scrollable(700);
+    draw(send(firstQuestion, look("down")));
+    expect(cue()).toBe(true);
+    scene.scrollTop = 300;
+    scene.dispatchEvent(new Event("scroll"));
+    expect(cue()).toBe(false);
+  });
+
+  test.each([true, false])("waits for the desk to swing up, unless the player asked for less motion (%s)", (still) => {
+    document.documentElement.classList.toggle("still", still);
+    scrollable(700);
+    draw(send(firstQuestion, look("up")));
+    draw(send(firstQuestion, look("down")));
+    expect(cue()).toBe(still);
+    $("#scene .down")!.dispatchEvent(new Event("animationend", { bubbles: true }));
+    expect(cue()).toBe(true);
+    document.documentElement.classList.remove("still");
+  });
+
+  test("stays away when the desk fits, and when the player looks at the room", () => {
+    scrollable(400);
+    draw(send(firstQuestion, look("down")));
+    expect(cue()).toBe(false);
+    scrollable(700);
+    draw(send(firstQuestion, look("left")));
+    expect(cue()).toBe(false);
+  });
+});
+
 describe("a quick second click", () => {
   const guarded = () => $("#actions")!.classList.contains("settling");
 

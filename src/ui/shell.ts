@@ -47,7 +47,9 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
   // These stay in place between draws so the light can fade instead of jump.
   const light = h("div", { id: "light", "aria-hidden": "true" }, h("div", { class: "flicker" }));
   const sounds = h("p", { id: "sounds", "aria-live": "polite" });
-  const frame = h("div", { id: "frame" }, scene, light, sounds);
+  // Only a picture: screen readers already read everything on the desk.
+  const more = h("div", { id: "more", "aria-hidden": "true", hidden: "" });
+  const frame = h("div", { id: "frame" }, scene, light, sounds, more);
   // Kept in place between draws so screen readers announce new lines.
   const lines = h("div", { id: "lines", "aria-live": "polite", tabindex: "-1" });
   const actions = h("div", { id: "actions" });
@@ -95,6 +97,20 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
   let desk: HTMLElement | null = null; // the desk or screen now in the scene
   let clearDesk: ReturnType<typeof setTimeout> | undefined;
 
+  /** Shows the cue while there is something to read past the bottom edge. Empty desk below the last line doesn't count. */
+  function checkBelow() {
+    const left = scene.scrollHeight - scene.clientHeight - scene.scrollTop;
+    // While the desk is still swinging up, its size on screen is not its real size.
+    more.hidden = !desk || desk.classList.contains("rising") || left <= (parseFloat(getComputedStyle(desk).paddingBottom) || 0) + 4;
+  }
+  scene.addEventListener("scroll", checkBelow, { passive: true });
+  scene.addEventListener("animationend", (e) => {
+    if (e.target !== desk) return;
+    desk?.classList.remove("rising");
+    checkBelow();
+  });
+  const sizes = new ResizeObserver(checkBelow);
+
   /** The desk drops out of view as the player looks up. Until then it is only a picture. */
   function dropDesk(old: HTMLElement, scrolled: number) {
     old.setAttribute("inert", "");
@@ -134,7 +150,7 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     actions.replaceChildren(...(screen ? screen.buttons : panelActions(s, send)));
 
     scene.scrollTop = moved ? 0 : scrolled; // Safari forgets it when the desk is replaced
-    body?.classList.toggle("rising", moved && fromRoom && atDesk);
+    body?.classList.toggle("rising", moved && fromRoom && atDesk && !cuts());
     body?.classList.toggle("arriving", moved && !(fromRoom && atDesk));
     // At large text sizes the desk scrolls. The arrow keys look around, so let
     // keyboard players focus the desk and use Page Down or Space.
@@ -182,5 +198,10 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     lastHints = s.hintsShown;
     // On a small screen with large text the page scrolls too. Show what just changed.
     (moved ? frame : lines).scrollIntoView({ block: "nearest" });
+
+    sizes.disconnect();
+    sizes.observe(scene);
+    if (desk) sizes.observe(desk);
+    checkBelow();
   };
 }
