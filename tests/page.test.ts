@@ -372,6 +372,25 @@ describe("turning to look", () => {
     draw(send(watchingTheo, look("down")));
     expect($(".world")!.hidden).toBe(true);
   });
+
+  test("whoever stands near the turning point fades before going edge-on, but only in a turn to the side", () => {
+    draw(send(firstQuestion, look("up")));
+    vi.advanceTimersByTime(1000);
+    expect($(".facing.up .stands .substitute")).not.toBeNull();
+    draw(send(firstQuestion, look("right")));
+    expect($(".world")!.classList).toContain("sideways");
+    expect($(".world")!.classList).not.toContain("sweep");
+    vi.advanceTimersByTime(1000);
+    draw(send(firstQuestion, look("left"))); // half a circle, so everything comes and goes in half the time
+    expect($(".world")!.classList).toContain("sweep");
+    expect(root.querySelectorAll(".facing.left .stands")).toHaveLength(5);
+    vi.advanceTimersByTime(1000);
+    // Looking down, she must not be seen fading.
+    draw(send(firstQuestion, look("up")));
+    vi.advanceTimersByTime(1000);
+    draw(send(firstQuestion, look("down")));
+    expect($(".world")!.classList).not.toContain("sideways");
+  });
 });
 
 test("a sound caption stays until the next move, however long that takes", () => {

@@ -21,7 +21,7 @@ function describe(seat: Seat): string {
 const seatView = (seat: Seat, i: number) =>
   layer(
     i % 2 === 1 ? 109 : 98,
-    i % 2 === 1 ? "back-row" : "",
+    i % 2 === 1 ? "stands back-row" : "stands",
     h(
       "div",
       { class: "seat", style: `--seat:${i - 2}` },

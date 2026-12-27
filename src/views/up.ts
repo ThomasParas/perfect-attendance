@@ -30,7 +30,7 @@ export function upView(s: GameState): HTMLElement[] {
     layer(104, "furniture", h("div", { class: "teacher-desk" }, teacherDeskArt())),
   ];
   if (s.scene.includes("substitute")) {
-    layers.push(layer(STEP_DEPTH[s.hostSteps], "", h("div", { class: "her-shadow" }), shape(`substitute steps-${s.hostSteps}`, label, substituteFor(s))));
+    layers.push(layer(STEP_DEPTH[s.hostSteps], "stands", h("div", { class: "her-shadow" }), shape(`substitute steps-${s.hostSteps}`, label, substituteFor(s))));
   }
   return layers;
 }

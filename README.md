@@ -1,6 +1,6 @@
 # Perfect Attendance
 
-A browser horror game about reading carefully. Ages 13+, about 10 minutes.
+A browser horror game about reading carefully. Ages 13+, about 10 minutes (our estimate).
 
 **[Play it in your browser](https://thomasparas.github.io/perfect-attendance/)**
 
@@ -9,6 +9,8 @@ A browser horror game about reading carefully. Ages 13+, about 10 minutes.
 You're trapped in a cursed classroom where everything written is binding, everything spoken might be a lie, and careful reading is the only way out.
 
 > **Content note:** This game contains unsettling images, an eerie teacher figure and themes of disappearance. There is no violence and there are no jump scares.
+
+> **Spoilers:** The code and design files give away the answers, above all `spec.md`, `PLAYTEST.md`, `src/` and `tests/`. Play first.
 
 ## How it plays
 
@@ -33,7 +35,7 @@ npm ci
 npm run dev
 ```
 
-Open the address it prints. Use a current desktop browser with a window of at least 1280×720. Phones are best effort.
+Open the address it prints. It looks best in a current desktop browser with a window of at least 1280×720. It also plays on phones and tablets.
 
 | Command | Does |
 |---|---|
@@ -71,8 +73,6 @@ Where a rule decides, no choice is marked right or wrong in the code. Each rule 
 ## Status
 
 This is a prototype. Learning gains have not been tested. It practices careful comprehension; it does not teach decoding or replace reading intervention.
-
-**Spoilers:** `spec.md`, `PLAYTEST.md` and `src/content/` give away the answers.
 
 ## Credits
 

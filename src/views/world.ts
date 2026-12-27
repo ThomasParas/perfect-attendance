@@ -76,6 +76,11 @@ export function createWorld() {
         front.replaceChildren(frontWallThings(room));
       }
       const turning = from !== null && from !== now && !cuts();
+      if (from !== now) {
+        const sideways = turning && isSide(from) && isSide(now);
+        el.classList.toggle("sideways", sideways);
+        el.classList.toggle("sweep", sideways && from !== "up" && now !== "up");
+      }
       if (turning && isSide(from)) {
         // Left as it was: a change made as the player looks away must not be seen happening.
         sides[from].className = `facing ${from} leaving-side`;
