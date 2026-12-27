@@ -1,6 +1,7 @@
 import { SOUND_CAPTIONS } from "../content/sounds";
 import { darkness } from "../engine/ambience";
 import { currentCue, wantedView } from "../engine/reducer";
+import { LETTERS_HINT, SHEETS_HINT } from "../content/finalExam";
 import type { Cue, GameEvent, GameState, Sound, View } from "../engine/types";
 import { downView } from "../views/down";
 import { stageView } from "../views/stages";
@@ -22,8 +23,8 @@ const arrow = (glyph: string) => h("span", { "aria-hidden": "true" }, glyph.repl
 const letter = (key: string) => h("span", { class: "key" }, ` (${key})`);
 
 const VIEWS: Record<View, ViewEntry> = {
-  left: { place: "Your classmates' desks", label: [arrow("◀ "), "Left", letter("A")], keys: ["a", "arrowleft"] },
   up: { place: "The front of the room", label: [arrow("▲ "), "Up", letter("W")], keys: ["w", "arrowup"] },
+  left: { place: "Your classmates' desks", label: [arrow("◀ "), "Left", letter("A")], keys: ["a", "arrowleft"] },
   down: { place: "Your desk", label: [arrow("▼ "), "Down", letter("S")], keys: ["s", "arrowdown"] },
   right: { place: "The clock and the window", label: ["Right", letter("D"), arrow(" ▶")], keys: ["d", "arrowright"] },
 };
@@ -85,6 +86,12 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
   let lastCue: Cue | undefined;
   let lastPhase: GameState["phase"] | undefined;
   let lastPlace = "";
+  let lastHints = 0;
+  /** The note just added or, once the sheets are laid out, the first one that is out of sight. */
+  const newHint = (hint: number) =>
+    hint === SHEETS_HINT || hint === LETTERS_HINT
+      ? [...scene.querySelectorAll(".sheets > *")].find((el) => el.getBoundingClientRect().bottom > scene.getBoundingClientRect().bottom)
+      : [...scene.querySelectorAll(".handwriting")].at(-1);
   let desk: HTMLElement | null = null; // the desk or screen now in the scene
   let clearDesk: ReturnType<typeof setTimeout> | undefined;
 
@@ -166,11 +173,13 @@ export function mountShell(root: HTMLElement, send: Send, restart: () => void) {
     if (kept) kept.focus();
     else if (!nav.contains(document.activeElement) || nav.hidden) (find("continue") ?? lines).focus();
 
-    // On a phone the desk scrolls. Show the line to read or fill, or the book as it opens.
-    if (!moved) {
+    // The desk scrolls when it is full. Show a new hint, the line to read or fill, or the book as it opens.
+    if (s.hintsShown > lastHints) newHint(s.hintsShown)?.scrollIntoView({ block: "nearest" });
+    else if (!moved) {
       const due = scene.querySelector(".register button, .register input") ?? (wasReading ? null : scene.querySelector(".book"));
       if (due) due.scrollIntoView({ block: "nearest" });
     }
+    lastHints = s.hintsShown;
     // On a small screen with large text the page scrolls too. Show what just changed.
     (moved ? frame : lines).scrollIntoView({ block: "nearest" });
   };

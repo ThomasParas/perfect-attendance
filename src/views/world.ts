@@ -28,16 +28,16 @@ export function createWorld() {
   const sides = {} as Record<Side, HTMLElement>;
   for (const side of SIDES) sides[side] = h("div", { class: `facing ${side}` });
   const front = h("div", { class: "facing front-things" });
-  const camera = h(
+  // Two pictures from the same camera: the bare room, then everything in it on top. In one picture, Safari
+  // has to sort surfaces that cut through each other, and at some sizes it hides things behind their own wall.
+  const picture = (name: string, ...parts: HTMLElement[]) =>
+    h("div", { class: `picture ${name}` }, h("div", { class: "sway" }, h("div", { class: "camera" }, ...parts)));
+  const el = h(
     "div",
-    { class: "camera" },
-    ...["front", "left", "right", "back"].map(wall),
-    h("div", { class: "ceiling" }),
-    h("div", { class: "floor" }),
-    front,
-    ...SIDES.map((side) => sides[side]),
+    { class: "world" },
+    picture("shell", ...["front", "left", "right", "back"].map(wall), h("div", { class: "ceiling" }), h("div", { class: "floor" })),
+    picture("things", front, ...SIDES.map((side) => sides[side])),
   );
-  const el = h("div", { class: "world" }, h("div", { class: "sway" }, camera));
   el.hidden = true;
 
   let room: RoomId | null = null;
@@ -53,8 +53,8 @@ export function createWorld() {
   }
 
   function point(view: View) {
-    camera.style.setProperty("--yaw", `${YAW[view]}deg`);
-    camera.style.setProperty("--pitch", view === "down" ? "-40deg" : "0deg");
+    el.style.setProperty("--yaw", `${YAW[view]}deg`);
+    el.style.setProperty("--pitch", view === "down" ? "-40deg" : "0deg");
   }
 
   /** Clears whatever the camera has turned away from. */
@@ -85,7 +85,7 @@ export function createWorld() {
         // Start from the desk, so there is something to look up from.
         el.hidden = false;
         point("down");
-        void camera.offsetWidth;
+        void el.offsetWidth;
       }
       if (isSide(now)) fill(now, s, turning ? "arriving-side" : "");
       for (const side of SIDES) hideFromReaders(sides[side], side !== now);

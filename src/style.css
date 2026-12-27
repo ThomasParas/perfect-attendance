@@ -26,7 +26,7 @@ svg { display: block; }
 
 /* The picture never shrinks to nothing. If large text needs more room than that leaves, the page scrolls. */
 #app {
-  height: 100%; display: grid; grid-template: minmax(min(12rem, 30vh), 1fr) max-content max-content max-content / minmax(0, 1fr);
+  height: 100%; display: grid; grid-template: minmax(min(12rem, 30vh), 1fr) max-content max-content / minmax(0, 1fr);
   container-type: size; overflow: hidden auto;
 }
 /* Says where the player is, for screen readers only. */
@@ -42,8 +42,13 @@ svg { display: block; }
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.625rem;
 }
 #lines { font-size: 1.375rem; line-height: 1.4; text-align: center; outline: none; }
-#actions, #nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; }
-#nav { grid-area: 3 / 1; padding: 0.5rem 0 0.75rem; }
+#actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; }
+/* Laid out like the W, A, S and D keys. The outer columns match, so Up and Down sit midway between Left and Right. */
+#nav { grid-area: 3 / 1; justify-self: center; display: grid; grid-template: ". up ." auto "left down right" auto / 1fr max-content 1fr; gap: 0.375rem; padding: 0.375rem 0 0.75rem; }
+#nav [data-key="look:up"] { grid-area: up; }
+#nav [data-key="look:left"] { grid-area: left; }
+#nav [data-key="look:down"] { grid-area: down; }
+#nav [data-key="look:right"] { grid-area: right; }
 .speaker { font: 700 0.8125rem var(--read); letter-spacing: 0.08em; margin-right: 0.5rem; color: var(--dim); }
 .says-substitute { font-family: var(--print); font-size: 1.5rem; }
 .says-substitute .speaker { color: #e2d98f; }
@@ -70,12 +75,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffe27a; outline-
 #nav button[aria-current] { color: var(--night); background: var(--green); border-color: var(--green); font-weight: 700; }
 /* The way forward is as solid as a choice, and it breathes: once every 1.4 seconds, far below three flashes a second. */
 #nav button.wanted { color: var(--ink); background: #fff8d2; border-color: #fff8d2; box-shadow: 0 0 0 2px var(--night), 0 0 0 4px #fff8d2; animation: beckon 1.4s ease-in-out infinite; }
-@keyframes beckon { 50% { background: #ffdf6b; border-color: #ffdf6b; box-shadow: 0 0 0 2px var(--night), 0 0 0 7px #ffdf6b; } }
-#pause-button { grid-area: 3 / 1; place-self: center end; margin: 0.5rem 1rem 0.75rem 0; }
-/* Where the look buttons leave no room beside them, it gets its own row. Larger text needs that sooner. */
-@media (max-width: 53.5em) { #pause-button { grid-row: 4; margin-top: 0; } }
-@media (max-width: 67em) { [data-text="125"] #pause-button { grid-row: 4; margin-top: 0; } }
-@media (max-width: 79.9em) { [data-text="150"] #pause-button { grid-row: 4; margin-top: 0; } }
+@keyframes beckon { 50% { background: #ffdf6b; border-color: #ffdf6b; box-shadow: 0 0 0 2px var(--night), 0 0 0 6px #ffdf6b; } }
+#pause-button { grid-area: 3 / 1; place-self: end; margin: 0.375rem 1rem 0.75rem 0; }
+/* Where there is no room beside the look buttons, it tucks into the corner beside Up. Larger text needs that sooner. */
+@media (max-width: 46em) { #pause-button { align-self: start; width: 5rem; font-size: 0.875rem; padding: 0.125rem; margin-right: 0.75rem; } }
+@media (max-width: 58em) { [data-text="125"] #pause-button { align-self: start; width: 5rem; font-size: 0.875rem; padding: 0.125rem; margin-right: 0.75rem; } }
+@media (max-width: 69em) { [data-text="150"] #pause-button { align-self: start; width: 5rem; font-size: 0.875rem; padding: 0.125rem; margin-right: 0.75rem; } }
 
 #sounds {
   position: absolute; left: 1rem; bottom: 0.75rem; padding: 0.125rem 0.625rem;
@@ -108,7 +113,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffe27a; outline-
 /* ---- The classroom, in 3D ----
    A square room 100cqw across. The camera circles its middle at 90cqw, looking in, so it always
    faces a far wall at 140cqw. A thing at 112cqw is drawn at its real size. Eye level is 42% down. */
-.world { position: absolute; inset: 0; overflow: hidden; perspective: 112cqw; perspective-origin: 50% 42%; background: #57543f; }
+.world { position: absolute; inset: 0; background: #57543f; }
+/* Each picture is flattened by its overflow, so the second is always painted over the first. */
+.picture { position: absolute; inset: 0; overflow: hidden; perspective: 112cqw; perspective-origin: 50% 42%; }
 .sway, .camera, .facing { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 42%; }
 .sway { transform: rotateY(calc(var(--look-x, 0) * 1deg)) rotateX(calc(var(--look-y, 0) * -0.4deg)); }
 .camera {
@@ -279,7 +286,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffe27a; outline-
 #actions button[data-key^="tile:"]:disabled { opacity: 0.55; text-decoration: line-through; }
 .side-by-side { gap: 0.75rem; padding: 0.75rem; align-items: start; align-content: start; }
 .side-by-side .desk-left { width: 22rem; flex: none; gap: 0.625rem; }
-.side-by-side .rules { flex-basis: 14rem; max-width: none; font-size: 1rem; padding: 0.75rem; gap: 0.5rem; }
+/* All four sheets fit in one row at 1280 pixels. With less room they wrap together, beside the register. */
+.sheets { flex: 1 1 13rem; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; align-items: start; }
+.side-by-side .register td { height: 2.5rem; }
+.side-by-side .rules { max-width: none; font-size: 1rem; padding: 0.75rem; gap: 0.5rem; }
 .side-by-side .rule { grid-template-columns: 1.5rem 1fr; }
 .letters { color: #55564c; }
 .letters .first-letter { color: #000; font-weight: 700; font-size: 1.25em; line-height: 1; }
@@ -298,14 +308,20 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffe27a; outline-
 
 /* Phones: no letter keys to name, and the space goes to the picture. */
 @media (max-width: 40em) {
-  #app { grid-template-rows: minmax(min(18rem, 40vh), 1fr) max-content max-content max-content; }
+  #app { grid-template-rows: minmax(min(18rem, 40vh), 1fr) max-content max-content; }
   #panel { min-height: 0; padding: 0.75rem 0.75rem 0.5rem; }
-  #actions, #nav { gap: 0.375rem; }
+  #actions { gap: 0.375rem; }
   #nav { padding: 0.375rem 0; }
   #nav button { font-size: 0.875rem; padding-inline: 0.25rem; }
   .key { display: none; }
+  [data-text="150"] #app { grid-template-rows: minmax(min(18rem, 35vh), 1fr) max-content max-content; }
+  [data-text="150"] #pause-button { margin-right: 0.25rem; }
 }
-
+/* The narrowest phones, at the largest text. */
+@media (max-width: 22em) {
+  [data-text="150"] #nav { justify-self: start; margin-left: 0.375rem; }
+  [data-text="150"] #nav [data-key="look:up"] { justify-self: center; }
+}
 /* ---- Away from the desk ---- */
 .screen {
   min-height: 100cqh;

@@ -47,6 +47,9 @@ function everyScreen(visit: (s: GameState) => void) {
   around(send(firstQuestion, act("sayPresent")));
 }
 
+/** These draw every screen in the game, which a busy computer can take a while over. */
+const SLOW = 30_000;
+
 describe("screen readers", () => {
   test("every screen starts with one heading that says where the player is", () => {
     const wrong = new Set<string>();
@@ -62,7 +65,7 @@ describe("screen readers", () => {
     expect([...wrong]).toEqual([]);
     // Four views, the content note and title, a failure, the bedroom, the front and the results.
     expect(places.size).toBe(10);
-  });
+  }, SLOW);
 
   test("the scene comes before what is said, then the choices, then looking around", () => {
     draw(firstQuestion);
@@ -83,7 +86,7 @@ describe("keyboard", () => {
       }
     });
     expect([...missed]).toEqual([]);
-  });
+  }, SLOW);
 
   test("focus goes to Continue, but never to a choice", () => {
     draw(start);
@@ -112,6 +115,32 @@ test("the look arrows are plain text, not emoji", () => {
   const labels = $("#nav")!.textContent!;
   expect(labels).toContain("Left");
   expect(labels.match(/[◀▶](?!\uFE0E)/g)).toBeNull();
+});
+
+test("Tab visits the look buttons in the order they are laid out: Up, then the row below it", () => {
+  draw(firstQuestion);
+  expect([...$("#nav")!.children].map((b) => (b as HTMLElement).dataset.key)).toEqual(["look:up", "look:left", "look:down", "look:right"]);
+});
+
+test("the register first appears in the Final Exam", () => {
+  const rooms = new Set<string>();
+  everyScreen((s) => {
+    draw(s);
+    if (root.querySelector("#scene .register")) rooms.add(s.room);
+  });
+  expect([...rooms]).toEqual(["finalExam"]);
+}, SLOW);
+
+test("things in the room are drawn over its walls, not sorted among them", () => {
+  // Safari can sort a wall in front of what hangs on it, which once hid the phone and its sign.
+  draw(send(firstQuestion, look("right")));
+  const shell = $(".world > .shell")!;
+  const things = $(".world > .things")!;
+  expect(shell.querySelectorAll(".wall")).toHaveLength(4);
+  expect(shell.querySelector(".layer")).toBeNull();
+  expect(things.querySelector(".wall, .floor, .ceiling")).toBeNull();
+  expect(things.querySelector(".clock")).not.toBeNull();
+  expect(shell.compareDocumentPosition(things) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 describe("a quick second click", () => {

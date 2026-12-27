@@ -80,7 +80,7 @@ export function downView(s: GameState, send: (e: GameEvent) => void): HTMLElemen
       "div",
       { class: "view down exam side-by-side" },
       h("div", { class: "desk-left" }, registerView(s, send), ...hints),
-      ...ROOM_ORDER.map((id) => ruleSheet(id, s.sheets[id], darken)),
+      h("div", { class: "sheets" }, ...ROOM_ORDER.map((id) => ruleSheet(id, s.sheets[id], darken))),
     );
   }
   return h(
@@ -88,6 +88,6 @@ export function downView(s: GameState, send: (e: GameEvent) => void): HTMLElemen
     { class: "view down exam" },
     h("div", { class: "desk-left" }, carving, has("oskarNote") && note(OSKAR_NOTE, "Oskar"), ...hints),
     sheet,
-    registerView(s, send),
+    s.room === "finalExam" && registerView(s, send),
   );
 }

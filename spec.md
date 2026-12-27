@@ -28,6 +28,8 @@ After playing the first live version, the author approved these changes. They ov
 3. The Substitute may come up to four steps closer per beat, not three. On the fourth, her face fills much of the view.
 4. When looking another way is the only way forward, that look button pulses about once a second. With reduced motion on, it stays lit instead.
 5. Chairs and desks stand on the floor, and the depth 3 jacket clearly hangs on its chair.
+6. The look buttons are laid out like the W, A, S and D keys: Left, Down and Right in one row, with Up directly above Down.
+7. Dismissal's rule 3 ends "stay in your seat", not "believe the clock", so the rule itself says what to do.
 
 ---
 
@@ -308,12 +310,12 @@ A telephone hangs on the right wall with a sign beside it. The door is back, and
 **Rule sheet, variant A**
 > 1. Never answer the phone while its sign says OUT OF ORDER.
 > 2. Otherwise, answer it whenever it rings.
-> 3. When the clock and a voice disagree, believe the clock.
+> 3. When the clock and a voice disagree, stay in your seat.
 
 **Rule sheet, variant B**
 > 1. Never answer the phone while its sign says IN ORDER.
 > 2. Otherwise, answer it whenever it rings.
-> 3. When the clock and a voice disagree, believe the clock.
+> 3. When the clock and a voice disagree, stay in your seat.
 
 **Beat D.1** (Sign: **OUT OF ORDER**)
 The phone rings. The player looks right.

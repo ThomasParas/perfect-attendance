@@ -28,9 +28,9 @@ const phoneRules = (forbidden: Sign): Rule<Facts>[] => [
   },
 ];
 
-const believeTheClock: Rule<Facts> = {
+const trustTheClock: Rule<Facts> = {
   id: "3",
-  text: "When the clock and a voice disagree, believe the clock.",
+  text: "When the clock and a voice disagree, stay in your seat.",
   violatedBy: (action, facts) => action === "leave" && facts.clockDisagrees,
 };
 
@@ -92,8 +92,8 @@ const SCENE: Prop[] = ["ruleSheet", "substitute"];
 export const dismissal: Room<Facts> = {
   id: "dismissal",
   rules: {
-    A: [...phoneRules("OUT OF ORDER"), believeTheClock],
-    B: [...phoneRules("IN ORDER"), believeTheClock],
+    A: [...phoneRules("OUT OF ORDER"), trustTheClock],
+    B: [...phoneRules("IN ORDER"), trustTheClock],
   },
   beats: { A: BEATS, B: BEATS },
   tasks: [],

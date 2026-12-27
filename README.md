@@ -64,7 +64,7 @@ src/ui/        captions, settings, screens
 tests/
 ```
 
-No answer is marked right or wrong in the code. Each rule carries a test for what breaks it, and the engine works out which choices are safe. The tests check that every room has exactly one safe choice at each decision, in every version of the room.
+Where a rule decides, no choice is marked right or wrong in the code. Each rule carries a test for what breaks it, and the engine works out which choices are safe. The tests check that every room has exactly one safe choice at each decision, in every version of the room.
 
 ## Status
 
